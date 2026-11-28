@@ -1,0 +1,32 @@
+local Theme = {}
+
+Theme.List = {
+    Gold = { name="Gold", accent=Color3.fromRGB(218,180,90), surface=Color3.fromRGB(24,24,28), surfaceAlt=Color3.fromRGB(34,34,40), bg=Color3.fromRGB(14,14,17), border=Color3.fromRGB(65,60,45), text=Color3.fromRGB(245,243,235), textMuted=Color3.fromRGB(160,158,150) },
+    Obsidian = { name="Obsidian", accent=Color3.fromRGB(130,200,255), surface=Color3.fromRGB(20,22,28), surfaceAlt=Color3.fromRGB(28,30,38), bg=Color3.fromRGB(10,12,16), border=Color3.fromRGB(45,50,60), text=Color3.fromRGB(235,240,250), textMuted=Color3.fromRGB(140,150,170) },
+    Neon = { name="Neon", accent=Color3.fromRGB(255,80,200), surface=Color3.fromRGB(18,15,25), surfaceAlt=Color3.fromRGB(28,22,38), bg=Color3.fromRGB(8,5,12), border=Color3.fromRGB(200,50,180), text=Color3.fromRGB(255,255,255), textMuted=Color3.fromRGB(190,180,220) },
+    Light = { name="Light", accent=Color3.fromRGB(65,105,225), surface=Color3.fromRGB(245,245,250), surfaceAlt=Color3.fromRGB(230,230,240), bg=Color3.fromRGB(255,255,255), border=Color3.fromRGB(200,200,210), text=Color3.fromRGB(20,20,20), textMuted=Color3.fromRGB(100,100,110) },
+    Aqua = { name="Aqua", accent=Color3.fromRGB(0,255,255), surface=Color3.fromRGB(10,30,40), surfaceAlt=Color3.fromRGB(15,45,60), bg=Color3.fromRGB(5,15,20), border=Color3.fromRGB(0,100,120), text=Color3.fromRGB(220,255,255), textMuted=Color3.fromRGB(120,200,220) },
+    Violet = { name="Violet", accent=Color3.fromRGB(150,50,255), surface=Color3.fromRGB(25,15,35), surfaceAlt=Color3.fromRGB(35,20,50), bg=Color3.fromRGB(12,5,20), border=Color3.fromRGB(80,30,120), text=Color3.fromRGB(240,230,255), textMuted=Color3.fromRGB(170,140,200) }
+}
+
+Theme.Current = Theme.List.Gold
+Theme.Elements = { accent = {}, surface = {}, surfaceAlt = {}, border = {}, text = {}, textMuted = {}, bg = {} }
+
+function Theme.Register(instance, prop, themeKey)
+    if Theme.Elements[themeKey] then
+        table.insert(Theme.Elements[themeKey], {instance = instance, prop = prop})
+    end
+end
+
+function Theme.Apply(themeName)
+    local newTheme = Theme.List[themeName]
+    if not newTheme then return end
+    Theme.Current = newTheme
+    for key, list in pairs(Theme.Elements) do
+        for _, obj in ipairs(list) do
+            obj.instance[obj.prop] = newTheme[key]
+        end
+    end
+end
+
+return Theme
