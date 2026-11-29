@@ -43,7 +43,7 @@ function Window.Create(Theme, Components)
     if Camera then Camera:GetPropertyChangedSignal("ViewportSize"):Connect(updateScale) end
 
     local sidebar = Instance.new("Frame")
-    sidebar.Size = UDim2.new(0, 160, 1, -20)
+    sidebar.Size = UDim2.new(0, 150, 1, -20)
     sidebar.Position = UDim2.fromOffset(10, 10)
     sidebar.BackgroundColor3 = Theme.Current.surface
     sidebar.Parent = main
@@ -63,8 +63,8 @@ function Window.Create(Theme, Components)
     sidePad.Parent = sidebar
 
     local contentArea = Instance.new("Frame")
-    contentArea.Size = UDim2.new(1, -180, 1, -20)
-    contentArea.Position = UDim2.fromOffset(180, 10)
+    contentArea.Size = UDim2.new(1, -170, 1, -20)
+    contentArea.Position = UDim2.fromOffset(170, 10)
     contentArea.BackgroundTransparency = 1
     contentArea.Parent = main
 
@@ -79,10 +79,11 @@ function Window.Create(Theme, Components)
     header.Parent = contentArea
     Theme.Register(header, "TextColor3", "text")
 
+    -- DYNAMIC ISLAND MENTOK KE ATAS (Y = 0)
     local island = Instance.new("Frame")
     island.Name = "DynamicIsland"
     island.Size = UDim2.fromOffset(0, 35)
-    island.Position = UDim2.new(0.5, 0, 0, 15)
+    island.Position = UDim2.new(0.5, 0, 0, 0) -- Mentok Atas
     island.AnchorPoint = Vector2.new(0.5, 0)
     island.BackgroundColor3 = Theme.Current.surface
     island.Visible = true
@@ -90,7 +91,7 @@ function Window.Create(Theme, Components)
     island.Parent = gui
     Theme.Register(island, "BackgroundColor3", "surface")
     
-    Instance.new("UICorner", island).CornerRadius = UDim.new(1, 0)
+    Instance.new("UICorner", island).CornerRadius = UDim.new(0, 0, 0, 20) -- Bawah bulat, atas rata
     local is = Instance.new("UIStroke") is.Color = Theme.Current.border is.Parent = island
     Theme.Register(is, "Color", "border")
     
@@ -122,6 +123,7 @@ function Window.Create(Theme, Components)
         tabBtn.TextColor3 = Theme.Current.textMuted
         tabBtn.Font = Enum.Font.GothamSemibold
         tabBtn.TextSize = 12
+        tabBtn.TextWrapped = false -- Fix teks vertikal
         tabBtn.Parent = sidebar
         Theme.Register(tabBtn, "TextColor3", "textMuted")
         Instance.new("UICorner", tabBtn).CornerRadius = UDim.new(0, 6)
