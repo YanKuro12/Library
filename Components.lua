@@ -397,6 +397,7 @@ end)
     }
 end
 
+
 function Components.CreateThemeCard(
     parent,
     Theme,
@@ -447,7 +448,7 @@ function Components.CreateThemeCard(
 
     createCorner(line2, 5)
 
-    local nameLbl = createLabel(
+    createLabel(
         btn,
         Theme,
         themeName,
@@ -458,23 +459,55 @@ function Components.CreateThemeCard(
         Enum.Font.GothamSemibold
     )
 
+    local check = Instance.new("TextLabel")
+    check.Size = UDim2.fromOffset(15, 15)
+    check.Position = UDim2.new(1, -19, 1, -20)
+    check.BackgroundTransparency = 1
+    check.Text = "✓"
+    check.TextColor3 = tData.accent
+    check.Font = Enum.Font.GothamBold
+    check.TextSize = 12
+    check.Visible = isActive
+    check.Parent = btn
+
+    local cardState = {
+        button = btn,
+        stroke = stroke,
+        check = check,
+        theme = tData
+    }
+
     if isActive then
-        local check = Instance.new("TextLabel")
-        check.Size = UDim2.fromOffset(15, 15)
-        check.Position = UDim2.new(1, -19, 1, -20)
-        check.BackgroundTransparency = 1
-        check.Text = "✓"
-        check.TextColor3 = tData.accent
-        check.Font = Enum.Font.GothamBold
-        check.TextSize = 12
-        check.Parent = btn
+        if activeThemeCard then
+            activeThemeCard.check.Visible = false
+            activeThemeCard.stroke.Color = activeThemeCard.theme.border
+            activeThemeCard.stroke.Thickness = 1
+            activeThemeCard.stroke.Transparency = 0.4
+        end
+
+        activeThemeCard = cardState
     end
 
     btn.MouseButton1Click:Connect(function()
         applyFunc(themeName)
+
+        if activeThemeCard then
+            activeThemeCard.check.Visible = false
+            activeThemeCard.stroke.Color = activeThemeCard.theme.border
+            activeThemeCard.stroke.Thickness = 1
+            activeThemeCard.stroke.Transparency = 0.4
+        end
+
+        check.Visible = true
+        stroke.Color = tData.accent
+        stroke.Thickness = 2
+        stroke.Transparency = 0
+
+        activeThemeCard = cardState
     end)
 
     return btn
 end
+
 
 return Components
