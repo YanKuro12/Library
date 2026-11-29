@@ -35,7 +35,7 @@ end
 
 function Components.CreateStatCard(parent, Theme, titleText)
     local frame = Instance.new("Frame")
-    frame.Size = UDim2.new(1, 0, 0, 65) -- Ukuran Fix
+    frame.Size = UDim2.new(1, 0, 0, 65) 
     frame.BackgroundColor3 = Theme.Current.surfaceAlt
     frame.Parent = parent
     Theme.Register(frame, "BackgroundColor3", "surfaceAlt")
@@ -53,7 +53,7 @@ function Components.CreateStatCard(parent, Theme, titleText)
     t.Font = Enum.Font.Gotham
     t.TextSize = 11
     t.TextXAlignment = Enum.TextXAlignment.Left
-    t.TextWrapped = false -- Matikan wrap biar gak vertikal
+    t.TextWrapped = false
     t.Parent = frame
     Theme.Register(t, "TextColor3", "textMuted")
     
@@ -71,7 +71,10 @@ function Components.CreateStatCard(parent, Theme, titleText)
     v.Parent = frame
     Theme.Register(v, "TextColor3", "text")
     
-    return { set = function(text) v.Text = text end }
+    return { 
+        set = function(text) v.Text = text end,
+        card = frame -- PENTING: Biar bisa diatur ukurannya dari main.lua
+    }
 end
 
 function Components.CreateSearchBar(parent, Theme, placeholder, callback)
