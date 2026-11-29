@@ -1,5 +1,6 @@
 local UserInputService = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
+local Players = game:GetService("Players")
 
 local Window = {}
 
@@ -36,7 +37,6 @@ function Window.Create(Theme, Components)
         IsResized = false
     }
 
-    local currentTheme = Theme.Current
     local connections = {}
     local transitioning = false
     local destroyed = false
@@ -52,7 +52,17 @@ function Window.Create(Theme, Components)
     gui.ResetOnSpawn = false
     gui.IgnoreGuiInset = true
     gui.ZIndexBehavior = Enum.ZIndexBehavior.Sibling
-    gui.Parent = game:GetService("CoreGui")
+
+    local parentOk = pcall(function()
+        gui.Parent = (gethui and gethui()) or game:GetService("CoreGui")
+    end)
+
+    if not parentOk or not gui.Parent then
+        local lp = Players.LocalPlayer
+        if lp then
+            gui.Parent = lp:WaitForChild("PlayerGui")
+        end
+    end
 
     connect(gui.Destroying, function()
         destroyed = true
@@ -73,7 +83,7 @@ function Window.Create(Theme, Components)
     main.AnchorPoint = Vector2.new(0.5, 0.5)
     main.Position = UDim2.fromScale(0.5, 0.5)
     main.Size = WINDOW_SIZE
-    main.BackgroundColor3 = currentTheme.bg
+    main.BackgroundColor3 = Theme.Current.bg
     main.BorderSizePixel = 0
     main.ClipsDescendants = true
     main.Active = true
@@ -83,7 +93,7 @@ function Window.Create(Theme, Components)
     createCorner(main, 12)
 
     local mainStroke = Instance.new("UIStroke")
-    mainStroke.Color = currentTheme.accent
+    mainStroke.Color = Theme.Current.accent
     mainStroke.Thickness = 1.5
     mainStroke.Transparency = 0.35
     mainStroke.Parent = main
@@ -95,7 +105,7 @@ function Window.Create(Theme, Components)
     local header = Instance.new("Frame")
     header.Name = "Header"
     header.Size = UDim2.new(1, 0, 0, 40)
-    header.BackgroundColor3 = currentTheme.surface
+    header.BackgroundColor3 = Theme.Current.surface
     header.BorderSizePixel = 0
     header.Parent = main
 
@@ -105,7 +115,7 @@ function Window.Create(Theme, Components)
     local headerFix = Instance.new("Frame")
     headerFix.Size = UDim2.new(1, 0, 0, 12)
     headerFix.Position = UDim2.new(0, 0, 1, -12)
-    headerFix.BackgroundColor3 = currentTheme.surface
+    headerFix.BackgroundColor3 = Theme.Current.surface
     headerFix.BorderSizePixel = 0
     headerFix.Parent = header
 
@@ -117,7 +127,7 @@ function Window.Create(Theme, Components)
     title.Position = UDim2.fromOffset(15, 0)
     title.BackgroundTransparency = 1
     title.Text = "KuroHub | Blox Fruit"
-    title.TextColor3 = currentTheme.text
+    title.TextColor3 = Theme.Current.text
     title.Font = Enum.Font.GothamBold
     title.TextSize = 14
     title.TextXAlignment = Enum.TextXAlignment.Left
@@ -127,44 +137,61 @@ function Window.Create(Theme, Components)
 
     -- Header Buttons
 
-    local function CreateHeaderBtn(icon, color, positionX)
+    local function CreateHeaderBtn(iconId, customColor, positionX)
         local btn = Instance.new("TextButton")
         btn.Size = UDim2.fromOffset(25, 25)
         btn.Position = UDim2.new(1, positionX, 0.5, -12)
-        btn.BackgroundColor3 = currentTheme.surfaceAlt
+        btn.BackgroundColor3 = Theme.Current.surfaceAlt
         btn.BorderSizePixel = 0
-        btn.Text = icon
-        btn.TextColor3 = color
-        btn.Font = Enum.Font.GothamBold
-        btn.TextSize = 12
+        btn.Text = ""
         btn.AutoButtonColor = false
         btn.Parent = header
 
         Theme.Register(btn, "BackgroundColor3", "surfaceAlt")
         createCorner(btn, 6)
 
+        local icon = Instance.new("ImageLabel")
+        icon.Name = "Icon"
+        icon.AnchorPoint = Vector2.new(0.5, 0.5)
+        icon.Position = UDim2.fromScale(0.5, 0.5)
+        icon.Size = UDim2.fromOffset(14, 14)
+        icon.BackgroundTransparency = 1
+        icon.Image = iconId
+        icon.ScaleType = Enum.ScaleType.Fit
+        icon.ImageColor3 = customColor or Theme.Current.text
+        icon.Parent = btn
+
+        if not customColor then
+            Theme.Register(icon, "ImageColor3", "text")
+        end
+
         connect(btn.MouseEnter, function()
+            local activeColor = customColor or Theme.Current.text
             tween(btn, 0.12, {
-                BackgroundColor3 = color,
-                TextColor3 = currentTheme.bg
+                BackgroundColor3 = activeColor
+            })
+            tween(icon, 0.12, {
+                ImageColor3 = Theme.Current.bg
             })
         end)
 
         connect(btn.MouseLeave, function()
             tween(btn, 0.12, {
-                BackgroundColor3 = currentTheme.surfaceAlt,
-                TextColor3 = color
+                BackgroundColor3 = Theme.Current.surfaceAlt
+            })
+            tween(icon, 0.12, {
+                ImageColor3 = customColor or Theme.Current.text
             })
         end)
 
         return btn
     end
 
-    local searchBtn = CreateHeaderBtn("⌕", currentTheme.text, -130)
-    local settingsBtn = CreateHeaderBtn("⚙", currentTheme.text, -100)
-    local resizeBtn = CreateHeaderBtn("⛶", currentTheme.text, -70)
+    local searchBtn = CreateHeaderBtn("rbxassetid://10734943674", nil, -130)
+    local settingsBtn = CreateHeaderBtn("rbxassetid://10734950309", nil, -100)
+    local resizeBtn = CreateHeaderBtn("rbxassetid://10734896206", nil, -70)
     local closeBtn = CreateHeaderBtn(
-        "×",
+        "rbxassetid://10747384394",
         Color3.fromRGB(255, 85, 95),
         -40
     )
@@ -203,7 +230,7 @@ function Window.Create(Theme, Components)
     contentArea.Name = "ContentArea"
     contentArea.Size = UDim2.new(1, -20, 1, -95)
     contentArea.Position = UDim2.fromOffset(10, 85)
-    contentArea.BackgroundColor3 = currentTheme.surface
+    contentArea.BackgroundColor3 = Theme.Current.surface
     contentArea.BorderSizePixel = 0
     contentArea.ClipsDescendants = true
     contentArea.Parent = main
@@ -228,7 +255,7 @@ function Window.Create(Theme, Components)
     createCorner(island, 30)
 
     local islandStroke = Instance.new("UIStroke")
-    islandStroke.Color = currentTheme.accent
+    islandStroke.Color = Theme.Current.accent
     islandStroke.Thickness = 1
     islandStroke.Transparency = 0.3
     islandStroke.Parent = island
@@ -241,7 +268,7 @@ function Window.Create(Theme, Components)
     indicator.Name = "Indicator"
     indicator.Size = UDim2.fromOffset(7, 7)
     indicator.Position = UDim2.fromOffset(14, 15)
-    indicator.BackgroundColor3 = currentTheme.accent
+    indicator.BackgroundColor3 = Theme.Current.accent
     indicator.BorderSizePixel = 0
     indicator.ZIndex = 11
     indicator.Parent = island
@@ -251,7 +278,7 @@ function Window.Create(Theme, Components)
     Theme.Register(indicator, "BackgroundColor3", "accent")
 
     local indicatorGlow = Instance.new("UIStroke")
-    indicatorGlow.Color = currentTheme.accent
+    indicatorGlow.Color = Theme.Current.accent
     indicatorGlow.Thickness = 2
     indicatorGlow.Transparency = 0.45
     indicatorGlow.Parent = indicator
@@ -277,7 +304,7 @@ function Window.Create(Theme, Components)
     islandStatus.Position = UDim2.new(1, -36, 0.5, -10)
     islandStatus.BackgroundTransparency = 1
     islandStatus.Text = "LIVE"
-    islandStatus.TextColor3 = currentTheme.accent
+    islandStatus.TextColor3 = Theme.Current.accent
     islandStatus.Font = Enum.Font.GothamBold
     islandStatus.TextSize = 8
     islandStatus.ZIndex = 11
@@ -335,12 +362,12 @@ function Window.Create(Theme, Components)
 
             tween(tab.Button, 0.18, {
                 BackgroundColor3 = active
-                    and currentTheme.accent
-                    or currentTheme.surfaceAlt,
+                    and Theme.Current.accent
+                    or Theme.Current.surfaceAlt,
 
                 TextColor3 = active
-                    and currentTheme.bg
-                    or currentTheme.textMuted
+                    and Theme.Current.bg
+                    or Theme.Current.textMuted
             })
         end
     end
@@ -348,16 +375,21 @@ function Window.Create(Theme, Components)
     function self:AddTab(name)
         local btn = Instance.new("TextButton")
         btn.Name = "Tab_" .. tostring(name)
-        btn.Size = UDim2.fromOffset(80, 32)
-        btn.BackgroundColor3 = currentTheme.surfaceAlt
+        btn.Size = UDim2.fromOffset(0, 32)
+        btn.AutomaticSize = Enum.AutomaticSize.X
+        btn.BackgroundColor3 = Theme.Current.surfaceAlt
         btn.BorderSizePixel = 0
         btn.Text = tostring(name)
-        btn.TextColor3 = currentTheme.textMuted
+        btn.TextColor3 = Theme.Current.textMuted
         btn.Font = Enum.Font.GothamSemibold
         btn.TextSize = 11
-        btn.TextTruncate = Enum.TextTruncate.AtEnd
         btn.AutoButtonColor = false
         btn.Parent = tabScroll
+
+        local tabPadding = Instance.new("UIPadding")
+        tabPadding.PaddingLeft = UDim.new(0, 12)
+        tabPadding.PaddingRight = UDim.new(0, 12)
+        tabPadding.Parent = btn
 
         createCorner(btn, 7)
 
@@ -367,12 +399,14 @@ function Window.Create(Theme, Components)
         scroll.BackgroundTransparency = 1
         scroll.BorderSizePixel = 0
         scroll.ScrollBarThickness = 3
-        scroll.ScrollBarImageColor3 = currentTheme.border
+        scroll.ScrollBarImageColor3 = Theme.Current.border
         scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
         scroll.CanvasSize = UDim2.new(0, 0, 0, 0)
         scroll.ScrollingDirection = Enum.ScrollingDirection.Y
         scroll.Visible = false
         scroll.Parent = contentArea
+
+        Theme.Register(scroll, "ScrollBarImageColor3", "border")
 
         local listLayout = Instance.new("UIListLayout")
         listLayout.Padding = UDim.new(0, 8)
@@ -391,6 +425,12 @@ function Window.Create(Theme, Components)
             Scroll = scroll,
             Name = name
         }
+
+        Theme.Register(btn, "BackgroundColor3", "surfaceAlt", function(_, newTheme)
+            local isActive = self.CurrentTab == tabData
+            btn.BackgroundColor3 = isActive and newTheme.accent or newTheme.surfaceAlt
+            btn.TextColor3 = isActive and newTheme.bg or newTheme.textMuted
+        end)
 
         table.insert(self.Tabs, tabData)
 
