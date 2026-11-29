@@ -103,6 +103,7 @@ function Window.Create(Theme, Components)
     sidebarScroll.Parent = sidebar
     
     local sidebarLayout = Instance.new("UIListLayout")
+    sidebarLayout.FillDirection = Enum.FillDirection.Vertical
     sidebarLayout.Padding = UDim.new(0, 4)
     sidebarLayout.Parent = sidebarScroll
     
