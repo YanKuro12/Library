@@ -207,6 +207,7 @@ function Window.Create(Theme, Components)
         btn.TextColor3 = Theme.Current.textMuted
         btn.Font = Enum.Font.GothamSemibold
         btn.TextSize = 10
+        btn.TextScaled = true 
         btn.TextWrapped = false
         btn.TextTruncate = Enum.TextTruncate.AtEnd
         btn.Parent = tabScroll
