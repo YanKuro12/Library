@@ -7,7 +7,7 @@ end
 
 function Components.CreateCard(parent, Theme, titleText)
     local box = Instance.new("Frame")
-    box.Size = UDim2.new(1, -10, 0, 0)
+    box.Size = UDim2.new(1, -5, 0, 0)
     box.AutomaticSize = Enum.AutomaticSize.Y
     box.BackgroundColor3 = Theme.Current.surface
     box.Parent = parent
@@ -25,16 +25,17 @@ function Components.CreateCard(parent, Theme, titleText)
     
     local lbl = Instance.new("TextLabel") 
     lbl.Size = UDim2.new(1, 0, 0, 18) lbl.BackgroundTransparency = 1 
-    lbl.Text = string.upper(titleText) lbl.TextColor3 = Theme.Current.text
-    lbl.Font = Enum.Font.GothamBold lbl.TextSize = 12 lbl.TextXAlignment = Enum.TextXAlignment.Left lbl.Parent = box
-    Theme.Register(lbl, "TextColor3", "text")
+    lbl.Text = string.upper(titleText) lbl.TextColor3 = Theme.Current.accent 
+    lbl.Font = Enum.Font.GothamBold lbl.TextSize = 11 lbl.TextXAlignment = Enum.TextXAlignment.Left lbl.Parent = box
+    lbl.TextWrapped = false
+    Theme.Register(lbl, "TextColor3", "accent")
     
     return box
 end
 
 function Components.CreateStatCard(parent, Theme, titleText)
     local frame = Instance.new("Frame")
-    frame.Size = UDim2.new(1, 0, 0, 65)
+    frame.Size = UDim2.new(1, 0, 0, 65) -- Ukuran Fix
     frame.BackgroundColor3 = Theme.Current.surfaceAlt
     frame.Parent = parent
     Theme.Register(frame, "BackgroundColor3", "surfaceAlt")
@@ -52,6 +53,7 @@ function Components.CreateStatCard(parent, Theme, titleText)
     t.Font = Enum.Font.Gotham
     t.TextSize = 11
     t.TextXAlignment = Enum.TextXAlignment.Left
+    t.TextWrapped = false -- Matikan wrap biar gak vertikal
     t.Parent = frame
     Theme.Register(t, "TextColor3", "textMuted")
     
@@ -64,6 +66,8 @@ function Components.CreateStatCard(parent, Theme, titleText)
     v.Font = Enum.Font.GothamSemibold
     v.TextSize = 14
     v.TextXAlignment = Enum.TextXAlignment.Left
+    v.TextWrapped = false
+    v.TextTruncate = Enum.TextTruncate.AtEnd
     v.Parent = frame
     Theme.Register(v, "TextColor3", "text")
     
@@ -92,27 +96,61 @@ function Components.CreateSearchBar(parent, Theme, placeholder, callback)
     box.Font = Enum.Font.Gotham
     box.TextSize = 12
     box.TextXAlignment = Enum.TextXAlignment.Left
+    box.TextWrapped = false
     box.ClearTextOnFocus = false
     box.Parent = frame
     Theme.Register(box, "TextColor3", "text")
-    
-    local icon = Instance.new("TextLabel")
-    icon.Size = UDim2.fromOffset(20, 20)
-    icon.Position = UDim2.new(1, -25, 0.5, 0)
-    icon.AnchorPoint = Vector2.new(0.5, 0.5)
-    icon.BackgroundTransparency = 1
-    icon.Text = "🔍"
-    icon.TextColor3 = Theme.Current.textMuted
-    icon.Font = Enum.Font.GothamBold
-    icon.TextSize = 14
-    icon.Parent = frame
-    Theme.Register(icon, "TextColor3", "textMuted")
     
     box:GetPropertyChangedSignal("Text"):Connect(function()
         if callback then callback(box.Text) end
     end)
     
     return frame
+end
+
+function Components.CreateTextbox(parent, Theme, titleText, descText, placeholder, initial, callback)
+    local card = Instance.new("Frame")
+    card.Size = UDim2.new(1, 0, 0, 75)
+    card.BackgroundColor3 = Theme.Current.surfaceAlt
+    card.Parent = parent
+    Theme.Register(card, "BackgroundColor3", "surfaceAlt")
+    
+    local c = Instance.new("UICorner") c.CornerRadius = UDim.new(0, 6) c.Parent = card
+    
+    local t = Instance.new("TextLabel")
+    t.Size = UDim2.new(1, -20, 0, 18) t.Position = UDim2.fromOffset(12, 8)
+    t.BackgroundTransparency = 1 t.Text = titleText t.TextColor3 = Theme.Current.text
+    t.Font = Enum.Font.GothamSemibold t.TextSize = 12 t.TextXAlignment = Enum.TextXAlignment.Left t.TextWrapped = false t.Parent = card
+    Theme.Register(t, "TextColor3", "text")
+    
+    local d = Instance.new("TextLabel")
+    d.Size = UDim2.new(1, -20, 0, 14) d.Position = UDim2.fromOffset(12, 26)
+    d.BackgroundTransparency = 1 d.Text = descText d.TextColor3 = Theme.Current.textMuted
+    d.Font = Enum.Font.Gotham d.TextSize = 10 d.TextXAlignment = Enum.TextXAlignment.Left d.TextWrapped = false d.Parent = card
+    Theme.Register(d, "TextColor3", "textMuted")
+    
+    local box = Instance.new("TextBox")
+    box.Size = UDim2.new(1, -24, 0, 22) box.Position = UDim2.fromOffset(12, 45)
+    box.BackgroundColor3 = Theme.Current.bg
+    box.PlaceholderText = placeholder
+    box.Text = initial or ""
+    box.TextColor3 = Theme.Current.text
+    box.PlaceholderColor3 = Theme.Current.textMuted
+    box.Font = Enum.Font.Gotham
+    box.TextSize = 11
+    box.TextXAlignment = Enum.TextXAlignment.Left
+    box.ClearTextOnFocus = false
+    box.TextWrapped = false
+    box.Parent = card
+    Theme.Register(box, "BackgroundColor3", "bg")
+    Theme.Register(box, "TextColor3", "text")
+    Instance.new("UICorner", box).CornerRadius = UDim.new(0, 4)
+    
+    box.FocusLost:Connect(function()
+        if callback then callback(box.Text) end
+    end)
+    
+    return box
 end
 
 function Components.CreateToggle(parent, Theme, titleText, descText, initial, callback)
@@ -129,13 +167,13 @@ function Components.CreateToggle(parent, Theme, titleText, descText, initial, ca
     local t = Instance.new("TextLabel") 
     t.Size = UDim2.new(1, -80, 0, 18) t.Position = UDim2.fromOffset(12, 8) 
     t.BackgroundTransparency = 1 t.Text = titleText t.TextColor3 = Theme.Current.text 
-    t.Font = Enum.Font.GothamSemibold t.TextSize = 12 t.TextXAlignment = Enum.TextXAlignment.Left t.Parent = card
+    t.Font = Enum.Font.GothamSemibold t.TextSize = 12 t.TextXAlignment = Enum.TextXAlignment.Left t.TextWrapped = false t.Parent = card
     Theme.Register(t, "TextColor3", "text")
     
     local d = Instance.new("TextLabel") 
     d.Size = UDim2.new(1, -80, 0, 14) d.Position = UDim2.fromOffset(12, 26) 
     d.BackgroundTransparency = 1 d.Text = descText d.TextColor3 = Theme.Current.textMuted 
-    d.Font = Enum.Font.Gotham d.TextSize = 10 d.TextXAlignment = Enum.TextXAlignment.Left d.Parent = card
+    d.Font = Enum.Font.Gotham d.TextSize = 10 d.TextXAlignment = Enum.TextXAlignment.Left d.TextWrapped = false d.Parent = card
     Theme.Register(d, "TextColor3", "textMuted")
     
     local toggle = Instance.new("TextButton") 
@@ -198,6 +236,7 @@ function Components.CreateThemeCard(parent, Theme, themeName, currentThemeName, 
     nameLbl.Font = Enum.Font.GothamSemibold 
     nameLbl.TextSize = 10 
     nameLbl.TextXAlignment = Enum.TextXAlignment.Left 
+    nameLbl.TextWrapped = false
     nameLbl.Parent = btn
     
     if isActive then
