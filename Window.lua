@@ -79,19 +79,19 @@ function Window.Create(Theme, Components)
     Theme.Register(header, "TextColor3", "text")
 
     local island = Instance.new("Frame")
-    island.Name = "DynamicIsland"
-    island.Size = UDim2.fromOffset(0, 30)
-    island.Position = UDim2.new(0.5, 0, 0, 0) 
-    island.AnchorPoint = Vector2.new(0.5, 0)
-    island.BackgroundColor3 = Theme.Current.surface
-    island.Visible = true
-    island.Active = true
-    island.Parent = gui
-    Theme.Register(island, "BackgroundColor3", "surface")
-    
-    local ic = Instance.new("UICorner") 
-    ic.CornerRadius = UDim.new(0, 0, 0, 15) 
-    ic.Parent = island
+island.Name = "DynamicIsland"
+island.Size = UDim2.fromOffset(0, 32)
+island.Position = UDim2.new(0.5, 0, 0, 5)
+island.AnchorPoint = Vector2.new(0.5, 0)
+island.BackgroundColor3 = Theme.Current.surface
+island.Visible = true
+island.Active = true
+island.Parent = gui
+Theme.Register(island, "BackgroundColor3", "surface")
+
+local ic = Instance.new("UICorner") 
+ic.CornerRadius = UDim.new(1, 0)
+ic.Parent = island
     
     local is = Instance.new("UIStroke") is.Color = Theme.Current.border is.Parent = island
     Theme.Register(is, "Color", "border")
