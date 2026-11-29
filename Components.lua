@@ -11,7 +11,6 @@ local function tween(obj, duration, properties, style)
     end
 
     local previous = ActiveTweens[obj]
-
     if previous then
         previous:Cancel()
     end
@@ -41,7 +40,6 @@ local function tween(obj, duration, properties, style)
     end)
 
     animation:Play()
-
     return animation
 end
 
@@ -49,7 +47,6 @@ local function createCorner(parent, radius)
     local corner = Instance.new("UICorner")
     corner.CornerRadius = UDim.new(0, radius or 10)
     corner.Parent = parent
-
     return corner
 end
 
@@ -61,22 +58,11 @@ local function createStroke(parent, Theme, transparency)
     stroke.Parent = parent
 
     Theme.Register(stroke, "Color", "border")
-
     return stroke
 end
 
-local function createLabel(
-    parent,
-    Theme,
-    text,
-    size,
-    position,
-    color,
-    fontSize,
-    font
-)
+local function createLabel(parent, Theme, text, size, position, color, fontSize, font)
     local label = Instance.new("TextLabel")
-
     label.Size = size
     label.Position = position
     label.BackgroundTransparency = 1
@@ -88,19 +74,184 @@ local function createLabel(
     label.TextYAlignment = Enum.TextYAlignment.Center
     label.TextWrapped = false
     label.Parent = parent
-
     return label
 end
 
-local function registerTheme(instance, property, key, callback)
-    if Theme and Theme.Register then
-        Theme.Register(instance, property, key, callback)
+local function addDividerIfNeeded(parent, Theme)
+    if not parent or parent.Name ~= "SectionBox" then
+        return
     end
+
+    local hasItem = false
+    for _, child in ipairs(parent:GetChildren()) do
+        if child:IsA("Frame") and child.Name ~= "RowDivider" then
+            hasItem = true
+            break
+        end
+    end
+
+    if hasItem then
+        local div = Instance.new("Frame")
+        div.Name = "RowDivider"
+        div.Size = UDim2.new(1, 0, 0, 1)
+        div.BackgroundColor3 = Theme.Current.border
+        div.BackgroundTransparency = 0.55
+        div.BorderSizePixel = 0
+        div.Parent = parent
+
+        Theme.Register(div, "BackgroundColor3", "border")
+    end
+end
+
+local function attachInfoTooltip(row, titleLabel, Theme, descText)
+    if not descText or descText == "" then
+        return
+    end
+
+    local infoBtn = Instance.new("TextButton")
+    infoBtn.Name = "InfoBadge"
+    infoBtn.Size = UDim2.fromOffset(14, 14)
+    infoBtn.BackgroundColor3 = Theme.Current.bg
+    infoBtn.BorderSizePixel = 0
+    infoBtn.Text = "?"
+    infoBtn.TextColor3 = Theme.Current.textMuted
+    infoBtn.Font = Enum.Font.GothamBold
+    infoBtn.TextSize = 9
+    infoBtn.AutoButtonColor = false
+    infoBtn.Parent = row
+
+    createCorner(infoBtn, 10)
+    createStroke(infoBtn, Theme, 0.4)
+    Theme.Register(infoBtn, "BackgroundColor3", "bg")
+    Theme.Register(infoBtn, "TextColor3", "textMuted")
+
+    local function syncBadgePos()
+        local textWidth = math.min(titleLabel.TextBounds.X, titleLabel.AbsoluteSize.X)
+        infoBtn.Position = UDim2.new(0, 12 + textWidth + 6, 0, 12)
+    end
+
+    titleLabel:GetPropertyChangedSignal("TextBounds"):Connect(syncBadgePos)
+    task.defer(syncBadgePos)
+
+    local descLabel = Instance.new("TextLabel")
+    descLabel.Name = "TooltipDesc"
+    descLabel.Size = UDim2.new(1, -24, 0, 14)
+    descLabel.Position = UDim2.fromOffset(12, 33)
+    descLabel.BackgroundTransparency = 1
+    descLabel.Text = tostring(descText)
+    descLabel.TextColor3 = Theme.Current.textMuted
+    descLabel.Font = Enum.Font.Gotham
+    descLabel.TextSize = 10
+    descLabel.TextXAlignment = Enum.TextXAlignment.Left
+    descLabel.TextTruncate = Enum.TextTruncate.AtEnd
+    descLabel.Visible = false
+    descLabel.Parent = row
+
+    Theme.Register(descLabel, "TextColor3", "textMuted")
+
+    local expanded = false
+    infoBtn.MouseButton1Click:Connect(function()
+        expanded = not expanded
+        descLabel.Visible = expanded
+        tween(row, 0.18, {
+            Size = UDim2.new(1, 0, 0, expanded and 52 or 38)
+        })
+    end)
+end
+
+-- Two-Column Container
+function Components.CreateColumns(parent)
+    local container = Instance.new("Frame")
+    container.Name = "ColumnsContainer"
+    container.Size = UDim2.new(1, 0, 0, 0)
+    container.AutomaticSize = Enum.AutomaticSize.Y
+    container.BackgroundTransparency = 1
+    container.BorderSizePixel = 0
+    container.Parent = parent
+
+    local left = Instance.new("Frame")
+    left.Name = "LeftColumn"
+    left.Size = UDim2.new(0.5, -4, 0, 0)
+    left.Position = UDim2.fromScale(0, 0)
+    left.AutomaticSize = Enum.AutomaticSize.Y
+    left.BackgroundTransparency = 1
+    left.BorderSizePixel = 0
+    left.Parent = container
+
+    local leftLayout = Instance.new("UIListLayout")
+    leftLayout.Padding = UDim.new(0, 10)
+    leftLayout.SortOrder = Enum.SortOrder.LayoutOrder
+    leftLayout.Parent = left
+
+    local right = Instance.new("Frame")
+    right.Name = "RightColumn"
+    right.Size = UDim2.new(0.5, -4, 0, 0)
+    right.Position = UDim2.new(0.5, 4, 0, 0)
+    right.AutomaticSize = Enum.AutomaticSize.Y
+    right.BackgroundTransparency = 1
+    right.BorderSizePixel = 0
+    right.Parent = container
+
+    local rightLayout = Instance.new("UIListLayout")
+    rightLayout.Padding = UDim.new(0, 10)
+    rightLayout.SortOrder = Enum.SortOrder.LayoutOrder
+    rightLayout.Parent = right
+
+    return left, right
+end
+
+-- Section Group (Header di atas + Box menyatu dengan divider)
+function Components.CreateSection(parent, Theme, titleText)
+    local wrapper = Instance.new("Frame")
+    wrapper.Name = "Section_" .. tostring(titleText)
+    wrapper.Size = UDim2.new(1, 0, 0, 0)
+    wrapper.AutomaticSize = Enum.AutomaticSize.Y
+    wrapper.BackgroundTransparency = 1
+    wrapper.BorderSizePixel = 0
+    wrapper.Parent = parent
+
+    local wrapperLayout = Instance.new("UIListLayout")
+    wrapperLayout.Padding = UDim.new(0, 5)
+    wrapperLayout.SortOrder = Enum.SortOrder.LayoutOrder
+    wrapperLayout.Parent = wrapper
+
+    local headerLabel = createLabel(
+        wrapper,
+        Theme,
+        titleText,
+        UDim2.new(1, -4, 0, 16),
+        UDim2.new(),
+        Theme.Current.textMuted,
+        11,
+        Enum.Font.GothamSemibold
+    )
+    headerLabel.LayoutOrder = 0
+    Theme.Register(headerLabel, "TextColor3", "textMuted")
+
+    local box = Instance.new("Frame")
+    box.Name = "SectionBox"
+    box.Size = UDim2.new(1, 0, 0, 0)
+    box.AutomaticSize = Enum.AutomaticSize.Y
+    box.BackgroundColor3 = Theme.Current.surfaceAlt
+    box.BorderSizePixel = 0
+    box.ClipsDescendants = true
+    box.LayoutOrder = 1
+    box.Parent = wrapper
+
+    Theme.Register(box, "BackgroundColor3", "surfaceAlt")
+    createCorner(box, 9)
+    createStroke(box, Theme, 0.5)
+
+    local boxLayout = Instance.new("UIListLayout")
+    boxLayout.Padding = UDim.new(0, 0)
+    boxLayout.SortOrder = Enum.SortOrder.LayoutOrder
+    boxLayout.Parent = box
+
+    return box
 end
 
 function Components.CreateCard(parent, Theme, titleText)
     local box = Instance.new("Frame")
-
     box.Name = "KuroCard"
     box.Size = UDim2.new(1, -5, 0, 0)
     box.AutomaticSize = Enum.AutomaticSize.Y
@@ -109,7 +260,6 @@ function Components.CreateCard(parent, Theme, titleText)
     box.Parent = parent
 
     Theme.Register(box, "BackgroundColor3", "surface")
-
     createCorner(box, 10)
     createStroke(box, Theme, 0.4)
 
@@ -135,9 +285,7 @@ function Components.CreateCard(parent, Theme, titleText)
         11,
         Enum.Font.GothamBold
     )
-
     label.LayoutOrder = 0
-
     Theme.Register(label, "TextColor3", "accent")
 
     return box
@@ -145,7 +293,6 @@ end
 
 function Components.CreateStatCard(parent, Theme, titleText)
     local frame = Instance.new("Frame")
-
     frame.Name = "KuroStatCard"
     frame.Size = UDim2.new(1, 0, 0, 68)
     frame.BackgroundColor3 = Theme.Current.surfaceAlt
@@ -153,7 +300,6 @@ function Components.CreateStatCard(parent, Theme, titleText)
     frame.Parent = parent
 
     Theme.Register(frame, "BackgroundColor3", "surfaceAlt")
-
     createCorner(frame, 10)
     createStroke(frame, Theme, 0.55)
 
@@ -166,7 +312,6 @@ function Components.CreateStatCard(parent, Theme, titleText)
         Theme.Current.textMuted,
         11
     )
-
     Theme.Register(title, "TextColor3", "textMuted")
 
     local value = createLabel(
@@ -179,9 +324,7 @@ function Components.CreateStatCard(parent, Theme, titleText)
         14,
         Enum.Font.GothamSemibold
     )
-
     value.TextTruncate = Enum.TextTruncate.AtEnd
-
     Theme.Register(value, "TextColor3", "text")
 
     return {
@@ -190,14 +333,301 @@ function Components.CreateStatCard(parent, Theme, titleText)
                 value.Text = tostring(text)
             end
         end,
-
         card = frame
+    }
+end
+
+-- Compact Single-Row Toggle with (?) Info
+function Components.CreateToggle(parent, Theme, titleText, descText, initial, callback)
+    local inSection = parent and parent.Name == "SectionBox"
+    addDividerIfNeeded(parent, Theme)
+
+    local row = Instance.new("Frame")
+    row.Name = "KuroToggleRow"
+    row.Size = UDim2.new(1, 0, 0, 38)
+    row.BackgroundColor3 = Theme.Current.surfaceAlt
+    row.BackgroundTransparency = inSection and 1 or 0
+    row.BorderSizePixel = 0
+    row.Parent = parent
+
+    if not inSection then
+        Theme.Register(row, "BackgroundColor3", "surfaceAlt")
+        createCorner(row, 9)
+        createStroke(row, Theme, 0.55)
+    end
+
+    local title = createLabel(
+        row,
+        Theme,
+        titleText,
+        UDim2.new(1, -82, 0, 38),
+        UDim2.fromOffset(12, 0),
+        Theme.Current.text,
+        11,
+        Enum.Font.GothamSemibold
+    )
+    title.TextTruncate = Enum.TextTruncate.AtEnd
+    Theme.Register(title, "TextColor3", "text")
+
+    attachInfoTooltip(row, title, Theme, descText)
+
+    local state = initial == true
+
+    local toggle = Instance.new("TextButton")
+    toggle.Name = "ToggleButton"
+    toggle.AnchorPoint = Vector2.new(1, 0)
+    toggle.Position = UDim2.new(1, -12, 0, 9)
+    toggle.Size = UDim2.fromOffset(36, 20)
+    toggle.BackgroundColor3 = state and Theme.Current.accent or Theme.Current.border
+    toggle.BorderSizePixel = 0
+    toggle.AutoButtonColor = false
+    toggle.Text = ""
+    toggle.Parent = row
+
+    createCorner(toggle, 20)
+
+    local knob = Instance.new("Frame")
+    knob.Name = "ToggleKnob"
+    knob.Size = UDim2.fromOffset(14, 14)
+    knob.Position = state
+        and UDim2.new(1, -17, 0.5, -7)
+        or UDim2.new(0, 3, 0.5, -7)
+    knob.BackgroundColor3 = Color3.fromRGB(245, 246, 250)
+    knob.BorderSizePixel = 0
+    knob.Parent = toggle
+
+    createCorner(knob, 20)
+
+    Theme.Register(
+        toggle,
+        "BackgroundColor3",
+        "accent",
+        function(_, currentTheme)
+            toggle.BackgroundColor3 = state
+                and currentTheme.accent
+                or currentTheme.border
+        end
+    )
+
+    local function setState(newState)
+        state = newState == true
+
+        tween(knob, 0.2, {
+            Position = state
+                and UDim2.new(1, -17, 0.5, -7)
+                or UDim2.new(0, 3, 0.5, -7)
+        })
+
+        tween(toggle, 0.2, {
+            BackgroundColor3 = state
+                and Theme.Current.accent
+                or Theme.Current.border
+        })
+
+        if callback then
+            callback(state)
+        end
+    end
+
+    toggle.MouseButton1Click:Connect(function()
+        setState(not state)
+    end)
+
+    return {
+        get = function()
+            return state
+        end,
+        set = setState
+    }
+end
+
+-- Compact Single-Row Dropdown
+function Components.CreateDropdown(parent, Theme, titleText, descText, options, initial, callback)
+    local inSection = parent and parent.Name == "SectionBox"
+    addDividerIfNeeded(parent, Theme)
+
+    options = options or {}
+    local selected = initial or options[1] or "None"
+    local isOpen = false
+
+    local wrapper = Instance.new("Frame")
+    wrapper.Name = "KuroDropdownWrapper"
+    wrapper.Size = UDim2.new(1, 0, 0, 38)
+    wrapper.AutomaticSize = Enum.AutomaticSize.Y
+    wrapper.BackgroundColor3 = Theme.Current.surfaceAlt
+    wrapper.BackgroundTransparency = inSection and 1 or 0
+    wrapper.BorderSizePixel = 0
+    wrapper.Parent = parent
+
+    if not inSection then
+        Theme.Register(wrapper, "BackgroundColor3", "surfaceAlt")
+        createCorner(wrapper, 9)
+        createStroke(wrapper, Theme, 0.55)
+    end
+
+    local wrapLayout = Instance.new("UIListLayout")
+    wrapLayout.Padding = UDim.new(0, 0)
+    wrapLayout.SortOrder = Enum.SortOrder.LayoutOrder
+    wrapLayout.Parent = wrapper
+
+    local topRow = Instance.new("Frame")
+    topRow.Name = "TopRow"
+    topRow.Size = UDim2.new(1, 0, 0, 38)
+    topRow.BackgroundTransparency = 1
+    topRow.LayoutOrder = 0
+    topRow.Parent = wrapper
+
+    local title = createLabel(
+        topRow,
+        Theme,
+        titleText,
+        UDim2.new(0.52, -12, 0, 38),
+        UDim2.fromOffset(12, 0),
+        Theme.Current.text,
+        11,
+        Enum.Font.GothamSemibold
+    )
+    title.TextTruncate = Enum.TextTruncate.AtEnd
+    Theme.Register(title, "TextColor3", "text")
+
+    attachInfoTooltip(topRow, title, Theme, descText)
+
+    local dropBtn = Instance.new("TextButton")
+    dropBtn.Name = "DropPill"
+    dropBtn.AnchorPoint = Vector2.new(1, 0)
+    dropBtn.Position = UDim2.new(1, -10, 0, 7)
+    dropBtn.Size = UDim2.new(0.45, 0, 0, 24)
+    dropBtn.BackgroundColor3 = Theme.Current.bg
+    dropBtn.BorderSizePixel = 0
+    dropBtn.Text = ""
+    dropBtn.AutoButtonColor = false
+    dropBtn.Parent = topRow
+
+    createCorner(dropBtn, 6)
+    createStroke(dropBtn, Theme, 0.45)
+    Theme.Register(dropBtn, "BackgroundColor3", "bg")
+
+    local valLabel = createLabel(
+        dropBtn,
+        Theme,
+        tostring(selected),
+        UDim2.new(1, -22, 1, 0),
+        UDim2.fromOffset(8, 0),
+        Theme.Current.text,
+        10,
+        Enum.Font.GothamSemibold
+    )
+    valLabel.TextTruncate = Enum.TextTruncate.AtEnd
+    Theme.Register(valLabel, "TextColor3", "text")
+
+    local arrow = Instance.new("ImageLabel")
+    arrow.Name = "Arrow"
+    arrow.AnchorPoint = Vector2.new(1, 0.5)
+    arrow.Position = UDim2.new(1, -6, 0.5, 0)
+    arrow.Size = UDim2.fromOffset(11, 11)
+    arrow.BackgroundTransparency = 1
+    arrow.Image = "rbxassetid://10709790948"
+    arrow.ImageColor3 = Theme.Current.textMuted
+    arrow.ScaleType = Enum.ScaleType.Fit
+    arrow.Parent = dropBtn
+
+    Theme.Register(arrow, "ImageColor3", "textMuted")
+
+    local listHolder = Instance.new("Frame")
+    listHolder.Name = "OptionsHolder"
+    listHolder.Size = UDim2.new(1, 0, 0, 0)
+    listHolder.AutomaticSize = Enum.AutomaticSize.Y
+    listHolder.BackgroundTransparency = 1
+    listHolder.Visible = false
+    listHolder.LayoutOrder = 1
+    listHolder.Parent = wrapper
+
+    local listPad = Instance.new("UIPadding")
+    listPad.PaddingLeft = UDim.new(0, 10)
+    listPad.PaddingRight = UDim.new(0, 10)
+    listPad.PaddingBottom = UDim.new(0, 8)
+    listPad.Parent = listHolder
+
+    local optBox = Instance.new("Frame")
+    optBox.Size = UDim2.new(1, 0, 0, 0)
+    optBox.AutomaticSize = Enum.AutomaticSize.Y
+    optBox.BackgroundColor3 = Theme.Current.bg
+    optBox.BorderSizePixel = 0
+    optBox.Parent = listHolder
+
+    createCorner(optBox, 6)
+    createStroke(optBox, Theme, 0.5)
+    Theme.Register(optBox, "BackgroundColor3", "bg")
+
+    local optLayout = Instance.new("UIListLayout")
+    optLayout.Padding = UDim.new(0, 2)
+    optLayout.SortOrder = Enum.SortOrder.LayoutOrder
+    optLayout.Parent = optBox
+
+    local optPad = Instance.new("UIPadding")
+    optPad.PaddingTop = UDim.new(0, 4)
+    optPad.PaddingBottom = UDim.new(0, 4)
+    optPad.PaddingLeft = UDim.new(0, 4)
+    optPad.PaddingRight = UDim.new(0, 4)
+    optPad.Parent = optBox
+
+    local function setSelected(choice)
+        selected = choice
+        valLabel.Text = tostring(choice)
+        isOpen = false
+        listHolder.Visible = false
+        tween(arrow, 0.18, { Rotation = 0 })
+
+        if callback then
+            callback(choice)
+        end
+    end
+
+    for _, opt in ipairs(options) do
+        local optBtn = Instance.new("TextButton")
+        optBtn.Name = "Opt_" .. tostring(opt)
+        optBtn.Size = UDim2.new(1, 0, 0, 24)
+        optBtn.BackgroundColor3 = Theme.Current.surfaceAlt
+        optBtn.BackgroundTransparency = 1
+        optBtn.BorderSizePixel = 0
+        optBtn.Text = "  " .. tostring(opt)
+        optBtn.TextColor3 = Theme.Current.text
+        optBtn.Font = Enum.Font.Gotham
+        optBtn.TextSize = 10
+        optBtn.TextXAlignment = Enum.TextXAlignment.Left
+        optBtn.AutoButtonColor = false
+        optBtn.Parent = optBox
+
+        createCorner(optBtn, 5)
+        Theme.Register(optBtn, "TextColor3", "text")
+
+        optBtn.MouseEnter:Connect(function()
+            optBtn.BackgroundTransparency = 0.2
+        end)
+        optBtn.MouseLeave:Connect(function()
+            optBtn.BackgroundTransparency = 1
+        end)
+        optBtn.MouseButton1Click:Connect(function()
+            setSelected(opt)
+        end)
+    end
+
+    dropBtn.MouseButton1Click:Connect(function()
+        isOpen = not isOpen
+        listHolder.Visible = isOpen
+        tween(arrow, 0.18, { Rotation = isOpen and 180 or 0 })
+    end)
+
+    return {
+        get = function()
+            return selected
+        end,
+        set = setSelected
     }
 end
 
 function Components.CreateSearchBar(parent, Theme, placeholder, callback)
     local frame = Instance.new("Frame")
-
     frame.Name = "KuroSearchBar"
     frame.Size = UDim2.new(1, 0, 0, 38)
     frame.BackgroundColor3 = Theme.Current.surfaceAlt
@@ -205,7 +635,6 @@ function Components.CreateSearchBar(parent, Theme, placeholder, callback)
     frame.Parent = parent
 
     Theme.Register(frame, "BackgroundColor3", "surfaceAlt")
-
     createCorner(frame, 9)
     createStroke(frame, Theme, 0.4)
 
@@ -223,7 +652,6 @@ function Components.CreateSearchBar(parent, Theme, placeholder, callback)
     Theme.Register(icon, "ImageColor3", "textMuted")
 
     local box = Instance.new("TextBox")
-
     box.Name = "SearchInput"
     box.Size = UDim2.new(1, -46, 1, 0)
     box.Position = UDim2.fromOffset(36, 0)
@@ -249,17 +677,8 @@ function Components.CreateSearchBar(parent, Theme, placeholder, callback)
     return frame
 end
 
-function Components.CreateTextbox(
-    parent,
-    Theme,
-    titleText,
-    descText,
-    placeholder,
-    initial,
-    callback
-)
+function Components.CreateTextbox(parent, Theme, titleText, descText, placeholder, initial, callback)
     local card = Instance.new("Frame")
-
     card.Name = "KuroTextboxCard"
     card.Size = UDim2.new(1, 0, 0, 80)
     card.BackgroundColor3 = Theme.Current.surfaceAlt
@@ -267,7 +686,6 @@ function Components.CreateTextbox(
     card.Parent = parent
 
     Theme.Register(card, "BackgroundColor3", "surfaceAlt")
-
     createCorner(card, 9)
     createStroke(card, Theme, 0.55)
 
@@ -281,7 +699,6 @@ function Components.CreateTextbox(
         12,
         Enum.Font.GothamSemibold
     )
-
     Theme.Register(title, "TextColor3", "text")
 
     local description = createLabel(
@@ -293,11 +710,9 @@ function Components.CreateTextbox(
         Theme.Current.textMuted,
         10
     )
-
     Theme.Register(description, "TextColor3", "textMuted")
 
     local box = Instance.new("TextBox")
-
     box.Name = "KuroInput"
     box.Size = UDim2.new(1, -24, 0, 26)
     box.Position = UDim2.fromOffset(12, 46)
@@ -316,7 +731,6 @@ function Components.CreateTextbox(
 
     Theme.Register(box, "BackgroundColor3", "bg")
     Theme.Register(box, "TextColor3", "text")
-
     createCorner(box, 6)
     createStroke(box, Theme, 0.65)
 
@@ -334,146 +748,8 @@ function Components.CreateTextbox(
     return box
 end
 
-function Components.CreateToggle(
-    parent,
-    Theme,
-    titleText,
-    descText,
-    initial,
-    callback
-)
-    local card = Instance.new("Frame")
-
-    card.Name = "KuroToggleCard"
-    card.Size = UDim2.new(1, 0, 0, 56)
-    card.BackgroundColor3 = Theme.Current.surfaceAlt
-    card.BorderSizePixel = 0
-    card.Parent = parent
-
-    Theme.Register(card, "BackgroundColor3", "surfaceAlt")
-
-    createCorner(card, 9)
-    createStroke(card, Theme, 0.6)
-
-    local title = createLabel(
-        card,
-        Theme,
-        titleText,
-        UDim2.new(1, -85, 0, 18),
-        UDim2.fromOffset(12, 9),
-        Theme.Current.text,
-        12,
-        Enum.Font.GothamSemibold
-    )
-
-    Theme.Register(title, "TextColor3", "text")
-
-    local description = createLabel(
-        card,
-        Theme,
-        descText,
-        UDim2.new(1, -85, 0, 14),
-        UDim2.fromOffset(12, 29),
-        Theme.Current.textMuted,
-        10
-    )
-
-    Theme.Register(description, "TextColor3", "textMuted")
-
-    local state = initial == true
-
-    -- Create toggle before registering it.
-    local toggle = Instance.new("TextButton")
-
-    toggle.Name = "ToggleButton"
-    toggle.AnchorPoint = Vector2.new(1, 0.5)
-    toggle.Position = UDim2.new(1, -12, 0.5, 0)
-    toggle.Size = UDim2.fromOffset(40, 22)
-    toggle.BackgroundColor3 = state
-        and Theme.Current.accent
-        or Theme.Current.border
-    toggle.BorderSizePixel = 0
-    toggle.AutoButtonColor = false
-    toggle.Text = ""
-    toggle.Parent = card
-
-    createCorner(toggle, 20)
-
-    local knob = Instance.new("Frame")
-
-    knob.Name = "ToggleKnob"
-    knob.Size = UDim2.fromOffset(16, 16)
-    knob.Position = state
-        and UDim2.new(1, -19, 0.5, -8)
-        or UDim2.new(0, 3, 0.5, -8)
-    knob.BackgroundColor3 = Color3.fromRGB(245, 246, 250)
-    knob.BorderSizePixel = 0
-    knob.Parent = toggle
-
-    createCorner(knob, 20)
-
-    -- Callback-aware Theme.Register is required here.
-    Theme.Register(
-        toggle,
-        "BackgroundColor3",
-        "accent",
-        function(_, currentTheme)
-            toggle.BackgroundColor3 = state
-                and currentTheme.accent
-                or currentTheme.border
-        end
-    )
-
-    local function setState(newState)
-        state = newState == true
-
-        tween(
-            knob,
-            0.22,
-            {
-                Position = state
-                    and UDim2.new(1, -19, 0.5, -8)
-                    or UDim2.new(0, 3, 0.5, -8)
-            }
-        )
-
-        tween(
-            toggle,
-            0.22,
-            {
-                BackgroundColor3 = state
-                    and Theme.Current.accent
-                    or Theme.Current.border
-            }
-        )
-
-        if callback then
-            callback(state)
-        end
-    end
-
-    toggle.MouseButton1Click:Connect(function()
-        setState(not state)
-    end)
-
-    return {
-        get = function()
-            return state
-        end,
-
-        set = setState
-    }
-end
-
-function Components.CreateThemeCard(
-    parent,
-    Theme,
-    themeName,
-    currentThemeName,
-    applyFunc
-)
+function Components.CreateThemeCard(parent, Theme, themeName, currentThemeName, applyFunc)
     local themeData = Theme.List[themeName]
-
     if not themeData then
         warn("[KuroComponents] Unknown theme:", themeName)
         return nil
@@ -482,7 +758,6 @@ function Components.CreateThemeCard(
     local isActive = themeName == currentThemeName
 
     local btn = Instance.new("TextButton")
-
     btn.Name = "Theme_" .. themeName
     btn.Size = UDim2.fromOffset(90, 78)
     btn.BackgroundColor3 = themeData.surfaceAlt
@@ -495,43 +770,34 @@ function Components.CreateThemeCard(
     createCorner(btn, 9)
 
     local stroke = Instance.new("UIStroke")
-
-    stroke.Color = isActive
-        and themeData.accent
-        or themeData.border
+    stroke.Color = isActive and themeData.accent or themeData.border
     stroke.Thickness = isActive and 2 or 1
     stroke.Transparency = isActive and 0 or 0.4
     stroke.Parent = btn
 
     local preview = Instance.new("Frame")
-
     preview.Name = "Preview"
     preview.Size = UDim2.new(1, -12, 0, 32)
     preview.Position = UDim2.fromOffset(6, 6)
     preview.BackgroundColor3 = themeData.surface
     preview.BorderSizePixel = 0
     preview.Parent = btn
-
     createCorner(preview, 5)
 
     local line1 = Instance.new("Frame")
-
     line1.Size = UDim2.new(0.4, 0, 0, 4)
     line1.Position = UDim2.fromOffset(5, 5)
     line1.BackgroundColor3 = themeData.accent
     line1.BorderSizePixel = 0
     line1.Parent = preview
-
     createCorner(line1, 5)
 
     local line2 = Instance.new("Frame")
-
     line2.Size = UDim2.new(0.7, 0, 0, 4)
     line2.Position = UDim2.fromOffset(5, 14)
     line2.BackgroundColor3 = themeData.text
     line2.BorderSizePixel = 0
     line2.Parent = preview
-
     createCorner(line2, 5)
 
     local label = createLabel(
@@ -544,11 +810,9 @@ function Components.CreateThemeCard(
         10,
         Enum.Font.GothamSemibold
     )
-
     label.TextTruncate = Enum.TextTruncate.AtEnd
 
     local check = Instance.new("TextLabel")
-
     check.Name = "SelectedIndicator"
     check.Size = UDim2.fromOffset(15, 15)
     check.Position = UDim2.new(1, -19, 1, -20)
@@ -568,20 +832,12 @@ function Components.CreateThemeCard(
     }
 
     if isActive then
-        if activeThemeCard then
-            activeThemeCard.check.Visible = false
-            activeThemeCard.stroke.Color = activeThemeCard.theme.border
-            activeThemeCard.stroke.Thickness = 1
-            activeThemeCard.stroke.Transparency = 0.4
-        end
-
         activeThemeCard = cardState
     end
 
     btn.MouseButton1Click:Connect(function()
         if applyFunc then
             local success, err = pcall(applyFunc, themeName)
-
             if not success then
                 warn("[KuroComponents] Theme apply failed:", err)
                 return
