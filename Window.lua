@@ -1,4 +1,3 @@
-local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
 local Window = {}
@@ -16,9 +15,6 @@ function Window.Create(Theme, Components)
     gui.IgnoreGuiInset = true 
     gui.Parent = game:GetService("CoreGui")
     
-    -- ==========================================
-    -- MAIN FRAME
-    -- ==========================================
     local main = Instance.new("Frame")
     main.Name = "Main"
     main.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -32,7 +28,6 @@ function Window.Create(Theme, Components)
     
     local mc = Instance.new("UICorner") mc.CornerRadius = UDim.new(0, 10) mc.Parent = main
     
-    -- Efek Garis Tepi Berkilau
     local ms = Instance.new("UIStroke") 
     ms.Color = Theme.Current.accent 
     ms.Thickness = 1.5 
@@ -49,9 +44,6 @@ function Window.Create(Theme, Components)
     msGradient.Rotation = 45
     msGradient.Parent = ms
 
-    -- ==========================================
-    -- HEADER & BUTTONS
-    -- ==========================================
     local header = Instance.new("Frame")
     header.Size = UDim2.new(1, 0, 0, 40)
     header.BackgroundColor3 = Theme.Current.surface
@@ -104,9 +96,6 @@ function Window.Create(Theme, Components)
     local resizeBtn = CreateHeaderBtn("⛶", Theme.Current.text, -70)
     local closeBtn = CreateHeaderBtn("✖", Color3.fromRGB(255, 80, 80), -40)
 
-    -- ==========================================
-    -- TAB BAR (Horizontal Scroll)
-    -- ==========================================
     local tabBar = Instance.new("Frame")
     tabBar.Size = UDim2.new(1, -20, 0, 35)
     tabBar.Position = UDim2.fromOffset(10, 45)
@@ -126,9 +115,6 @@ function Window.Create(Theme, Components)
     tabLayout.Padding = UDim.new(0, 5)
     tabLayout.Parent = tabScroll
 
-    -- ==========================================
-    -- CONTENT AREA
-    -- ==========================================
     local contentArea = Instance.new("Frame")
     contentArea.Size = UDim2.new(1, -20, 1, -95)
     contentArea.Position = UDim2.fromOffset(10, 85)
@@ -137,9 +123,6 @@ function Window.Create(Theme, Components)
     Theme.Register(contentArea, "BackgroundColor3", "surface")
     Instance.new("UICorner", contentArea).CornerRadius = UDim.new(0, 8)
 
-    -- ==========================================
-    -- DYNAMIC ISLAND (With Particles & Wobble)
-    -- ==========================================
     local island = Instance.new("Frame")
     island.Name = "DynamicIsland"
     island.Size = UDim2.fromOffset(120, 30)
@@ -159,14 +142,13 @@ function Window.Create(Theme, Components)
     is.Thickness = 1.5 
     is.Parent = island
     
-    -- Efek Partikel (Sparkle)
     local particles = Instance.new("ParticleEmitter")
     particles.Texture = "rbxassetid://2430984905"
     particles.Color = ColorSequence.new(Theme.Current.accent)
     particles.Size = NumberSequence.new({NumberSequenceKeypoint.new(0, 0), NumberSequenceKeypoint.new(0.5, 0.05), NumberSequenceKeypoint.new(1, 0)})
     particles.Transparency = NumberSequence.new({NumberSequenceKeypoint.new(0, 1), NumberSequenceKeypoint.new(0.2, 0.5), NumberSequenceKeypoint.new(1, 1)})
     particles.Lifetime = NumberRange.new(0.5, 1)
-    particles.Rate = 10
+    particles.Rate = 15
     particles.Speed = NumberRange.new(0.5, 1)
     particles.SpreadAngle = Vector2.new(180, 180)
     particles.Parent = island
@@ -180,11 +162,31 @@ function Window.Create(Theme, Components)
     islandText.TextSize = 11
     islandText.Parent = island
     Theme.Register(islandText, "TextColor3", "accent")
-    
-    -- Animasi Goyang (Wobble)
+
     task.spawn(function()
         while gui.Parent do
-            task.wait(3)
+            task.wait(0.5)
+            if island.Visible then
+                local sizeTween = tween(island, 1.5, {
+                    Size = UDim2.fromOffset(125, 32),
+                    Position = UDim2.new(0.5, -62.5, 0, 5)
+                }, Enum.EasingStyle.Sine)
+                sizeTween:Play()
+                sizeTween.Completed:Wait()
+                
+                local sizeTween2 = tween(island, 1.5, {
+                    Size = UDim2.fromOffset(120, 30),
+                    Position = UDim2.new(0.5, -60, 0, 5)
+                }, Enum.EasingStyle.Sine)
+                sizeTween2:Play()
+                sizeTween2.Completed:Wait()
+            end
+        end
+    end)
+
+    task.spawn(function()
+        while gui.Parent do
+            task.wait(4)
             if island.Visible then
                 for i = 1, 3 do
                     tween(island, 0.1, {Rotation = 2}):Play()
@@ -197,9 +199,6 @@ function Window.Create(Theme, Components)
         end
     end)
 
-    -- ==========================================
-    -- FUNCTIONS
-    -- ==========================================
     function self:AddTab(name)
         local btn = Instance.new("TextButton")
         btn.Size = UDim2.fromOffset(80, 35)
@@ -273,7 +272,6 @@ function Window.Create(Theme, Components)
         gui:Destroy()
     end)
 
-    -- DRAG SYSTEM
     local dragging, dragInput, dragStart, startPos
     header.InputBegan:Connect(function(input)
         if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
