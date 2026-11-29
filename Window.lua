@@ -1,7 +1,6 @@
 local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
-local Camera = workspace.CurrentCamera
 local Window = {}
 
 local function tween(obj, time, props, style)
@@ -9,7 +8,7 @@ local function tween(obj, time, props, style)
 end
 
 function Window.Create(Theme, Components)
-    local self = { Tabs = {}, CurrentTab = nil, IsMinimized = false, SaveSize = UDim2.fromOffset(600, 400) }
+    local self = { Tabs = {}, CurrentTab = nil, IsMinimized = false }
     
     local gui = Instance.new("ScreenGui")
     gui.Name = "KuroLibraryUI"
@@ -21,7 +20,7 @@ function Window.Create(Theme, Components)
     main.Name = "Main"
     main.AnchorPoint = Vector2.new(0.5, 0.5)
     main.Position = UDim2.fromScale(0.5, 0.5)
-    main.Size = self.SaveSize
+    main.Size = UDim2.fromScale(0.85, 0.7)
     main.BackgroundColor3 = Theme.Current.bg
     main.ClipsDescendants = true
     main.Active = true
@@ -31,20 +30,13 @@ function Window.Create(Theme, Components)
     local mc = Instance.new("UICorner") mc.CornerRadius = UDim.new(0, 10) mc.Parent = main
     local ms = Instance.new("UIStroke") ms.Color = Theme.Current.border ms.Thickness = 1 ms.Parent = main
     Theme.Register(ms, "Color", "border")
-    
-    local uis = Instance.new("UIScale") uis.Parent = main
-    local function updateScale()
-        local vp = Camera and Camera.ViewportSize or Vector2.new(1280, 720)
-        local scaleX = (vp.X * 0.92) / 600
-        local scaleY = (vp.Y * 0.92) / 400
-        uis.Scale = math.clamp(math.min(scaleX, scaleY), 0.4, 1.1)
-        if vp.Y > vp.X then main.Size = UDim2.fromOffset(450, 500) else main.Size = self.SaveSize end
-    end
-    updateScale()
-    if Camera then Camera:GetPropertyChangedSignal("ViewportSize"):Connect(updateScale) end
+
+    local aspect = Instance.new("UIAspectRatioConstraint")
+    aspect.AspectRatio = 1.4
+    aspect.Parent = main
 
     local sidebar = Instance.new("Frame")
-    sidebar.Size = UDim2.new(0, 150, 1, -20)
+    sidebar.Size = UDim2.new(0.25, -5, 1, -20) 
     sidebar.Position = UDim2.fromOffset(10, 10)
     sidebar.BackgroundColor3 = Theme.Current.surface
     sidebar.Parent = main
@@ -62,8 +54,8 @@ function Window.Create(Theme, Components)
     sidePad.Parent = sidebar
 
     local contentArea = Instance.new("Frame")
-    contentArea.Size = UDim2.new(1, -170, 1, -20)
-    contentArea.Position = UDim2.fromOffset(170, 10)
+    contentArea.Size = UDim2.new(0.75, -15, 1, -20)
+    contentArea.Position = UDim2.new(0.25, 5, 0, 10)
     contentArea.BackgroundTransparency = 1
     contentArea.Parent = main
 
@@ -75,23 +67,24 @@ function Window.Create(Theme, Components)
     header.Font = Enum.Font.GothamBold
     header.TextSize = 20
     header.TextXAlignment = Enum.TextXAlignment.Left
+    header.TextWrapped = false
     header.Parent = contentArea
     Theme.Register(header, "TextColor3", "text")
 
     local island = Instance.new("Frame")
-island.Name = "DynamicIsland"
-island.Size = UDim2.fromOffset(0, 32)
-island.Position = UDim2.new(0.5, 0, 0, 5)
-island.AnchorPoint = Vector2.new(0.5, 0)
-island.BackgroundColor3 = Theme.Current.surface
-island.Visible = true
-island.Active = true
-island.Parent = gui
-Theme.Register(island, "BackgroundColor3", "surface")
-
-local ic = Instance.new("UICorner") 
-ic.CornerRadius = UDim.new(1, 0)
-ic.Parent = island
+    island.Name = "DynamicIsland"
+    island.Size = UDim2.fromOffset(140, 30)
+    island.Position = UDim2.new(0.5, 0, 0, 5) 
+    island.AnchorPoint = Vector2.new(0.5, 0)
+    island.BackgroundColor3 = Theme.Current.surface
+    island.Visible = true
+    island.Active = true
+    island.Parent = gui
+    Theme.Register(island, "BackgroundColor3", "surface")
+    
+    local ic = Instance.new("UICorner") 
+    ic.CornerRadius = UDim.new(1, 0) 
+    ic.Parent = island
     
     local is = Instance.new("UIStroke") is.Color = Theme.Current.border is.Parent = island
     Theme.Register(is, "Color", "border")
@@ -103,20 +96,14 @@ ic.Parent = island
     islandText.TextColor3 = Theme.Current.accent
     islandText.Font = Enum.Font.GothamBold
     islandText.TextSize = 11
-    islandText.TextTransparency = 1
+    islandText.TextTransparency = 0
+    islandText.TextWrapped = false
     islandText.Parent = island
     Theme.Register(islandText, "TextColor3", "accent")
     
-    task.spawn(function()
-        task.wait(0.5)
-        tween(island, 0.6, {Size = UDim2.fromOffset(140, 30)}, Enum.EasingStyle.Elastic):Play()
-        task.wait(0.3)
-        tween(islandText, 0.4, {TextTransparency = 0}):Play()
-    end)
-
     function self:AddTab(name)
         local tabBtn = Instance.new("TextButton")
-        tabBtn.Size = UDim2.fromOffset(130, 35) -- LEBAR FIX 130PX
+        tabBtn.Size = UDim2.new(1, -10, 0, 35)
         tabBtn.BackgroundColor3 = Theme.Current.bg
         tabBtn.BackgroundTransparency = 1 
         tabBtn.Text = "  " .. name 
@@ -162,8 +149,7 @@ ic.Parent = island
 
     local function toggleMinimize()
         if main.Visible then
-            self.SaveSize = main.Size
-            tween(main, 0.4, {Size = UDim2.fromOffset(0, 0), BackgroundTransparency = 1}, Enum.EasingStyle.Back):Play()
+            tween(main, 0.4, {Size = UDim2.fromScale(0, 0), BackgroundTransparency = 1}, Enum.EasingStyle.Back):Play()
             task.wait(0.4)
             main.Visible = false
             island.Visible = true
@@ -179,8 +165,8 @@ ic.Parent = island
             island.Visible = false
             main.Visible = true
             main.BackgroundTransparency = 1
-            main.Size = UDim2.fromOffset(0, 0)
-            tween(main, 0.5, {Size = self.SaveSize, BackgroundTransparency = 0}, Enum.EasingStyle.Elastic):Play()
+            main.Size = UDim2.fromScale(0, 0)
+            tween(main, 0.5, {Size = UDim2.fromScale(0.85, 0.7), BackgroundTransparency = 0}, Enum.EasingStyle.Elastic):Play()
         end
     end
 
