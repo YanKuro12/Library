@@ -1,6 +1,14 @@
 local Theme = {}
 
 Theme.List = {
+    KuroDark = { name="KuroDark", 
+accent=Color3.fromRGB(138, 43, 226), 
+surface=Color3.fromRGB(25, 25, 30), 
+surfaceAlt=Color3.fromRGB(35, 35, 42), 
+bg=Color3.fromRGB(15, 15, 20), 
+border=Color3.fromRGB(50, 50, 60), 
+text=Color3.fromRGB(255, 255, 255), 
+textMuted=Color3.fromRGB(160, 160, 170) },
     Gold = { name="Gold", accent=Color3.fromRGB(218,180,90), surface=Color3.fromRGB(24,24,28), surfaceAlt=Color3.fromRGB(34,34,40), bg=Color3.fromRGB(14,14,17), border=Color3.fromRGB(65,60,45), text=Color3.fromRGB(255,255,255), textMuted=Color3.fromRGB(170,168,160) },
     Obsidian = { name="Obsidian", accent=Color3.fromRGB(130,200,255), surface=Color3.fromRGB(20,22,28), surfaceAlt=Color3.fromRGB(28,30,38), bg=Color3.fromRGB(10,12,16), border=Color3.fromRGB(45,50,60), text=Color3.fromRGB(235,240,250), textMuted=Color3.fromRGB(150,160,180) },
     Neon = { name="Neon", accent=Color3.fromRGB(255,80,200), surface=Color3.fromRGB(18,15,25), surfaceAlt=Color3.fromRGB(28,22,38), bg=Color3.fromRGB(8,5,12), border=Color3.fromRGB(200,50,180), text=Color3.fromRGB(255,255,255), textMuted=Color3.fromRGB(200,190,230) },
@@ -9,7 +17,7 @@ Theme.List = {
     Violet = { name="Violet", accent=Color3.fromRGB(150,50,255), surface=Color3.fromRGB(25,15,35), surfaceAlt=Color3.fromRGB(35,20,50), bg=Color3.fromRGB(12,5,20), border=Color3.fromRGB(80,30,120), text=Color3.fromRGB(245,235,255), textMuted=Color3.fromRGB(180,150,210) }
 }
 
-Theme.Current = Theme.List.Gold
+Theme.Current = Theme.List.KuroDark
 Theme.Elements = { accent = {}, surface = {}, surfaceAlt = {}, border = {}, text = {}, textMuted = {}, bg = {} }
 
 function Theme.Register(instance, prop, themeKey)
