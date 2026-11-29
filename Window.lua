@@ -1,188 +1,137 @@
-local Players = game:GetService("Players")
 local UserInputService = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
 local Window = {}
 
-local function tween(obj, time, props, style)
-    return TweenService:Create(obj, TweenInfo.new(time, style or Enum.EasingStyle.Quint, Enum.EasingDirection.Out), props)
+local function tween(obj, time, props)
+    return TweenService:Create(obj, TweenInfo.new(time, Enum.EasingStyle.Quint), props)
 end
 
 function Window.Create(Theme, Components)
-    local self = { Tabs = {}, CurrentTab = nil, IsMinimized = false }
+    local self = { Tabs = {}, Buttons = {} }
     
     local gui = Instance.new("ScreenGui")
-    gui.Name = "KuroLibraryUI"
+    gui.Name = "KuroHubUI"
     gui.ResetOnSpawn = false
-    gui.IgnoreGuiInset = true 
     gui.Parent = game:GetService("CoreGui")
     
     local main = Instance.new("Frame")
-    main.Name = "Main"
     main.AnchorPoint = Vector2.new(0.5, 0.5)
     main.Position = UDim2.fromScale(0.5, 0.5)
-    main.Size = UDim2.fromScale(0.85, 0.7)
+    main.Size = UDim2.fromOffset(500, 350)
     main.BackgroundColor3 = Theme.Current.bg
-    main.ClipsDescendants = true
-    main.Active = true
     main.Parent = gui
     Theme.Register(main, "BackgroundColor3", "bg")
+    Instance.new("UICorner", main).CornerRadius = UDim.new(0, 8)
     
-    local mc = Instance.new("UICorner") mc.CornerRadius = UDim.new(0, 10) mc.Parent = main
-    local ms = Instance.new("UIStroke") ms.Color = Theme.Current.border ms.Thickness = 1 ms.Parent = main
-    Theme.Register(ms, "Color", "border")
+    local stroke = Instance.new("UIStroke") 
+    stroke.Color = Theme.Current.border 
+    stroke.Parent = main
+    Theme.Register(stroke, "Color", "border")
 
-    local aspect = Instance.new("UIAspectRatioConstraint")
-    aspect.AspectRatio = 1.4
-    aspect.Parent = main
+    -- HEADER & CLOSE BUTTON
+    local header = Instance.new("Frame")
+    header.Size = UDim2.new(1, 0, 0, 40)
+    header.BackgroundColor3 = Theme.Current.surface
+    header.Parent = main
+    Theme.Register(header, "BackgroundColor3", "surface")
+    Instance.new("UICorner", header).CornerRadius = UDim.new(0, 8)
+    
+    local title = Instance.new("TextLabel")
+    title.Size = UDim2.new(1, -40, 1, 0)
+    title.Position = UDim2.fromOffset(15, 0)
+    title.BackgroundTransparency = 1
+    title.Text = "KURO HUB"
+    title.TextColor3 = Theme.Current.text
+    title.Font = Enum.Font.GothamBold
+    title.TextSize = 14
+    title.TextXAlignment = Enum.TextXAlignment.Left
+    title.Parent = header
+    Theme.Register(title, "TextColor3", "text")
 
-    local sidebar = Instance.new("Frame")
-    sidebar.Size = UDim2.new(0.25, -5, 1, -20) 
-    sidebar.Position = UDim2.fromOffset(10, 10)
-    sidebar.BackgroundColor3 = Theme.Current.surface
-    sidebar.Parent = main
-    Theme.Register(sidebar, "BackgroundColor3", "surface")
-    Instance.new("UICorner", sidebar).CornerRadius = UDim.new(0, 8)
+    local closeBtn = Instance.new("TextButton")
+    closeBtn.Size = UDim2.fromOffset(30, 30)
+    closeBtn.Position = UDim2.new(1, -40, 0.5, -15)
+    closeBtn.BackgroundColor3 = Color3.fromRGB(200, 50, 50)
+    closeBtn.Text = "X"
+    closeBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    closeBtn.Font = Enum.Font.GothamBold
+    closeBtn.Parent = header
+    Instance.new("UICorner", closeBtn).CornerRadius = UDim.new(0, 6)
     
-    local sideLayout = Instance.new("UIListLayout") 
-    sideLayout.Padding = UDim.new(0, 5) 
-    sideLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
-    sideLayout.SortOrder = Enum.SortOrder.LayoutOrder
-    sideLayout.Parent = sidebar
+    closeBtn.MouseButton1Click:Connect(function()
+        gui:Destroy()
+    end)
+
+    -- TAB BAR
+    local tabBar = Instance.new("Frame")
+    tabBar.Size = UDim2.new(1, -20, 0, 30)
+    tabBar.Position = UDim2.fromOffset(10, 45)
+    tabBar.BackgroundTransparency = 1
+    tabBar.Parent = main
     
-    local sidePad = Instance.new("UIPadding") 
-    sidePad.PaddingTop = UDim.new(0, 15) 
-    sidePad.Parent = sidebar
+    local tabLayout = Instance.new("UIListLayout")
+    tabLayout.FillDirection = Enum.FillDirection.Horizontal
+    tabLayout.Padding = UDim.new(0, 5)
+    tabLayout.Parent = tabBar
 
     local contentArea = Instance.new("Frame")
-    contentArea.Size = UDim2.new(0.75, -15, 1, -20)
-    contentArea.Position = UDim2.new(0.25, 5, 0, 10)
-    contentArea.BackgroundTransparency = 1
+    contentArea.Size = UDim2.new(1, -20, 1, -85)
+    contentArea.Position = UDim2.fromOffset(10, 80)
+    contentArea.BackgroundColor3 = Theme.Current.surface
     contentArea.Parent = main
+    Theme.Register(contentArea, "BackgroundColor3", "surface")
+    Instance.new("UICorner", contentArea).CornerRadius = UDim.new(0, 6)
 
-    local header = Instance.new("TextLabel")
-    header.Size = UDim2.new(1, 0, 0, 30)
-    header.BackgroundTransparency = 1
-    header.Text = "Good Evening" 
-    header.TextColor3 = Theme.Current.text
-    header.Font = Enum.Font.GothamBold
-    header.TextSize = 20
-    header.TextXAlignment = Enum.TextXAlignment.Left
-    header.TextWrapped = false
-    header.Parent = contentArea
-    Theme.Register(header, "TextColor3", "text")
-
-    local island = Instance.new("Frame")
-    island.Name = "DynamicIsland"
-    island.Size = UDim2.fromOffset(140, 30)
-    island.Position = UDim2.new(0.5, 0, 0, 5) 
-    island.AnchorPoint = Vector2.new(0.5, 0)
-    island.BackgroundColor3 = Theme.Current.surface
-    island.Visible = true
-    island.Active = true
-    island.Parent = gui
-    Theme.Register(island, "BackgroundColor3", "surface")
-    
-    local ic = Instance.new("UICorner") 
-    ic.CornerRadius = UDim.new(1, 0) 
-    ic.Parent = island
-    
-    local is = Instance.new("UIStroke") is.Color = Theme.Current.border is.Parent = island
-    Theme.Register(is, "Color", "border")
-    
-    local islandText = Instance.new("TextLabel")
-    islandText.Size = UDim2.fromScale(1, 1)
-    islandText.BackgroundTransparency = 1
-    islandText.Text = "KURO HUB"
-    islandText.TextColor3 = Theme.Current.accent
-    islandText.Font = Enum.Font.GothamBold
-    islandText.TextSize = 11
-    islandText.TextTransparency = 0
-    islandText.TextWrapped = false
-    islandText.Parent = island
-    Theme.Register(islandText, "TextColor3", "accent")
-    
     function self:AddTab(name)
-        local tabBtn = Instance.new("TextButton")
-        tabBtn.Size = UDim2.new(1, -10, 0, 35)
-        tabBtn.BackgroundColor3 = Theme.Current.bg
-        tabBtn.BackgroundTransparency = 1 
-        tabBtn.Text = "  " .. name 
-        tabBtn.TextXAlignment = Enum.TextXAlignment.Left
-        tabBtn.TextYAlignment = Enum.TextYAlignment.Center
-        tabBtn.TextColor3 = Theme.Current.textMuted
-        tabBtn.Font = Enum.Font.GothamSemibold
-        tabBtn.TextSize = 12
-        tabBtn.TextWrapped = false 
-        tabBtn.TextTruncate = Enum.TextTruncate.AtEnd 
-        tabBtn.Parent = sidebar
-        Theme.Register(tabBtn, "TextColor3", "textMuted")
-        Instance.new("UICorner", tabBtn).CornerRadius = UDim.new(0, 6)
-        
+        -- Tombol Tab
+        local btn = Instance.new("TextButton")
+        btn.Size = UDim2.fromOffset(80, 30)
+        btn.BackgroundColor3 = Theme.Current.surfaceAlt
+        btn.Text = name
+        btn.TextColor3 = Theme.Current.textMuted
+        btn.Font = Enum.Font.GothamSemibold
+        btn.TextSize = 11
+        btn.Parent = tabBar
+        Theme.Register(btn, "BackgroundColor3", "surfaceAlt")
+        Theme.Register(btn, "TextColor3", "textMuted")
+        Instance.new("UICorner", btn).CornerRadius = UDim.new(0, 6)
+
+        -- Konten Tab (Scrolling)
         local scroll = Instance.new("ScrollingFrame")
-        scroll.Size = UDim2.new(1, 0, 1, -40)
-        scroll.Position = UDim2.fromOffset(0, 40) 
+        scroll.Size = UDim2.fromScale(1, 1)
         scroll.BackgroundTransparency = 1
-        scroll.ScrollBarThickness = 2
+        scroll.ScrollBarThickness = 3
         scroll.ScrollBarImageColor3 = Theme.Current.border
-        scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
         scroll.Visible = false
         scroll.Parent = contentArea
-        local layout = Instance.new("UIListLayout") 
-        layout.Padding = UDim.new(0, 8) 
-        layout.Parent = scroll
-        local pad = Instance.new("UIPadding") pad.PaddingRight = UDim.new(0, 5) pad.Parent = scroll
 
-        tabBtn.MouseButton1Click:Connect(function()
-            for _, s in pairs(contentArea:GetChildren()) do
-                if s:IsA("ScrollingFrame") then s.Visible = false end
-            end
-            for _, b in pairs(sidebar:GetChildren()) do
-                if b:IsA("TextButton") then 
-                    tween(b, 0.2, {TextColor3 = Theme.Current.textMuted, BackgroundTransparency = 1}):Play()
-                end
+        table.insert(self.Tabs, { Button = btn, Scroll = scroll })
+
+        btn.MouseButton1Click:Connect(function()
+            for _, t in pairs(self.Tabs) do
+                t.Scroll.Visible = false
+                t.Button.BackgroundColor3 = Theme.Current.surfaceAlt
+                t.Button.TextColor3 = Theme.Current.textMuted
             end
             scroll.Visible = true
-            tween(tabBtn, 0.2, {TextColor3 = Theme.Current.text, BackgroundTransparency = 0.8}):Play()
+            btn.BackgroundColor3 = Theme.Current.accent
+            btn.TextColor3 = Theme.Current.bg
         end)
+
+        -- Tampilkan tab pertama secara otomatis
+        if #self.Tabs == 1 then
+            btn:GetPropertyChangedSignal("BackgroundColor3"):Wait()
+            scroll.Visible = true
+            btn.BackgroundColor3 = Theme.Current.accent
+            btn.TextColor3 = Theme.Current.bg
+        end
+        
         return scroll
     end
 
-    local function toggleMinimize()
-        if main.Visible then
-            tween(main, 0.4, {Size = UDim2.fromScale(0, 0), BackgroundTransparency = 1}, Enum.EasingStyle.Back):Play()
-            task.wait(0.4)
-            main.Visible = false
-            island.Visible = true
-            island.Size = UDim2.fromOffset(0, 30)
-            islandText.TextTransparency = 1
-            tween(island, 0.5, {Size = UDim2.fromOffset(140, 30)}, Enum.EasingStyle.Elastic):Play()
-            task.wait(0.3)
-            tween(islandText, 0.3, {TextTransparency = 0}):Play()
-        else
-            tween(island, 0.3, {Size = UDim2.fromOffset(0, 30)}, Enum.EasingStyle.Back):Play()
-            tween(islandText, 0.2, {TextTransparency = 1}):Play()
-            task.wait(0.3)
-            island.Visible = false
-            main.Visible = true
-            main.BackgroundTransparency = 1
-            main.Size = UDim2.fromScale(0, 0)
-            tween(main, 0.5, {Size = UDim2.fromScale(0.85, 0.7), BackgroundTransparency = 0}, Enum.EasingStyle.Elastic):Play()
-        end
-    end
-
-    island.InputBegan:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
-            toggleMinimize()
-        end
-    end)
-
+    -- DRAG SYSTEM (Biar bisa dipindah)
     local dragging, dragInput, dragStart, startPos
-    local topBar = Instance.new("Frame")
-    topBar.Size = UDim2.new(1, 0, 0, 40)
-    topBar.BackgroundTransparency = 1
-    topBar.Parent = main
-
-    topBar.InputBegan:Connect(function(input)
+    header.InputBegan:Connect(function(input)
         if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
             dragging = true
             dragStart = input.Position
@@ -193,31 +142,18 @@ function Window.Create(Theme, Components)
         end
     end)
     
-    topBar.InputChanged:Connect(function(input)
+    header.InputChanged:Connect(function(input)
         if input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch then
             dragInput = input
         end
     end)
 
     UserInputService.InputChanged:Connect(function(input)
-        if input == dragInput and dragging and not self.IsMinimized then
+        if input == dragInput and dragging then
             local delta = input.Position - dragStart
             main.Position = UDim2.new(startPos.X.Scale, startPos.X.Offset + delta.X, startPos.Y.Scale, startPos.Y.Offset + delta.Y)
         end
     end)
-    
-    local minBtn = Instance.new("TextButton")
-    minBtn.Size = UDim2.fromOffset(30, 30)
-    minBtn.Position = UDim2.new(1, -40, 0, 5)
-    minBtn.BackgroundColor3 = Theme.Current.surfaceAlt
-    minBtn.Text = "-"
-    minBtn.TextColor3 = Theme.Current.text
-    minBtn.Font = Enum.Font.GothamBold
-    minBtn.Parent = topBar
-    Theme.Register(minBtn, "BackgroundColor3", "surfaceAlt")
-    Theme.Register(minBtn, "TextColor3", "text")
-    Instance.new("UICorner", minBtn).CornerRadius = UDim.new(0, 6)
-    minBtn.MouseButton1Click:Connect(toggleMinimize)
 
     return self
 end
