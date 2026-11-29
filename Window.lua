@@ -1,5 +1,6 @@
 local UserInputService = game:GetService("UserInputService")
 local TweenService = game:GetService("TweenService")
+local Players = game:GetService("Players")
 local Window = {}
 
 local function tween(obj, time, props, style)
@@ -16,7 +17,9 @@ function Window.Create(Theme, Components)
     gui.DisplayOrder = 999
     
     local successCore = pcall(function() gui.Parent = game:GetService("CoreGui") end)
-    if not successCore then gui.Parent = game:GetService("Players").LocalPlayer:WaitForChild("PlayerGui") end
+    if not successCore then 
+        gui.Parent = Players.LocalPlayer:WaitForChild("PlayerGui") 
+    end
     
     local main = Instance.new("Frame")
     main.Name = "Main"
@@ -33,7 +36,6 @@ function Window.Create(Theme, Components)
     local ms = Instance.new("UIStroke") ms.Color = Theme.Current.accent ms.Thickness = 1.5 ms.Transparency = 0.5 ms.Parent = main
     Theme.Register(ms, "Color", "accent")
 
-    -- Header
     local header = Instance.new("Frame")
     header.Size = UDim2.new(1, 0, 0, 45)
     header.BackgroundColor3 = Theme.Current.surface
@@ -41,7 +43,12 @@ function Window.Create(Theme, Components)
     Theme.Register(header, "BackgroundColor3", "surface")
     Instance.new("UICorner", header).CornerRadius = UDim.new(0, 10)
     
-    local headerFix = Instance.new("Frame") headerFix.Size = UDim2.new(1, 0, 0, 10) headerFix.Position = UDim2.new(0, 0, 1, -10) headerFix.BackgroundColor3 = Theme.Current.surface headerFix.BorderSizePixel = 0 headerFix.Parent = header
+    local headerFix = Instance.new("Frame") 
+    headerFix.Size = UDim2.new(1, 0, 0, 10) 
+    headerFix.Position = UDim2.new(0, 0, 1, -10) 
+    headerFix.BackgroundColor3 = Theme.Current.surface 
+    headerFix.BorderSizePixel = 0 
+    headerFix.Parent = header
     Theme.Register(headerFix, "BackgroundColor3", "surface")
 
     local title = Instance.new("TextLabel")
@@ -80,7 +87,6 @@ function Window.Create(Theme, Components)
     local resizeBtn = CreateHeaderBtn("⛶", Theme.Current.text, -45)
     local closeBtn = CreateHeaderBtn("✖", Color3.fromRGB(255, 80, 80), -15)
 
-    -- Sidebar (Kiri)
     local sidebar = Instance.new("Frame")
     sidebar.Size = UDim2.new(0, 110, 1, -45)
     sidebar.Position = UDim2.new(0, 0, 0, 45)
@@ -95,16 +101,17 @@ function Window.Create(Theme, Components)
     sidebarScroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
     sidebarScroll.CanvasSize = UDim2.new(0, 0, 0, 0)
     sidebarScroll.Parent = sidebar
+    
     local sidebarLayout = Instance.new("UIListLayout")
     sidebarLayout.Padding = UDim.new(0, 4)
     sidebarLayout.Parent = sidebarScroll
+    
     local sidebarPad = Instance.new("UIPadding")
     sidebarPad.PaddingTop = UDim.new(0, 8)
     sidebarPad.PaddingLeft = UDim.new(0, 6)
     sidebarPad.PaddingRight = UDim.new(0, 6)
     sidebarPad.Parent = sidebarScroll
 
-    -- Content Area (Kanan)
     local contentArea = Instance.new("Frame")
     contentArea.Size = UDim2.new(1, -120, 1, -55)
     contentArea.Position = UDim2.fromOffset(115, 50)
@@ -113,30 +120,83 @@ function Window.Create(Theme, Components)
     Theme.Register(contentArea, "BackgroundColor3", "surface")
     Instance.new("UICorner", contentArea).CornerRadius = UDim.new(0, 8)
 
-    -- Dynamic Island
     local island = Instance.new("Frame")
     island.Name = "DynamicIsland"
-    island.Size = UDim2.fromOffset(120, 30)
-    island.Position = UDim2.new(0.5, -60, 0, 5)
+    island.Size = UDim2.fromOffset(130, 32)
+    island.Position = UDim2.new(0.5, 0, 0, 10)
     island.AnchorPoint = Vector2.new(0.5, 0)
     island.BackgroundColor3 = Theme.Current.surface
     island.Visible = false
     island.Active = true
+    island.ClipsDescendants = true
     island.Parent = gui
     Theme.Register(island, "BackgroundColor3", "surface")
-    Instance.new("UICorner", island).CornerRadius = UDim.new(1, 0)
-    local is = Instance.new("UIStroke") is.Color = Theme.Current.accent is.Thickness = 1.5 is.Parent = island
+    
+    local ic = Instance.new("UICorner") 
+    ic.CornerRadius = UDim.new(1, 0) 
+    ic.Parent = island
+    
+    local is = Instance.new("UIStroke") 
+    is.Color = Theme.Current.accent 
+    is.Thickness = 1.5 
+    is.Parent = island
     Theme.Register(is, "Color", "accent")
+    
+    local ig = Instance.new("UIGradient")
+    ig.Color = ColorSequence.new({
+        ColorSequenceKeypoint.new(0, Theme.Current.surface),
+        ColorSequenceKeypoint.new(0.5, Theme.Current.surfaceAlt),
+        ColorSequenceKeypoint.new(1, Theme.Current.surface)
+    })
+    ig.Rotation = 45
+    ig.Offset = Vector2.new(-1, 0)
+    ig.Parent = island
+    Theme.Register(ig, "Color", "surface")
 
+    local liveDot = Instance.new("Frame")
+    liveDot.Size = UDim2.fromOffset(6, 6)
+    liveDot.Position = UDim2.new(0, 12, 0.5, -3)
+    liveDot.BackgroundColor3 = Color3.fromRGB(50, 255, 100)
+    liveDot.Parent = island
+    Instance.new("UICorner", liveDot).CornerRadius = UDim.new(1, 0)
+    
     local islandText = Instance.new("TextLabel")
-    islandText.Size = UDim2.fromScale(1, 1)
+    islandText.Size = UDim2.new(1, -24, 1, 0)
+    islandText.Position = UDim2.fromOffset(24, 0)
     islandText.BackgroundTransparency = 1
     islandText.Text = "KuroHub"
-    islandText.TextColor3 = Theme.Current.accent
+    islandText.TextColor3 = Theme.Current.text
     islandText.Font = Enum.Font.GothamBold
     islandText.TextSize = 11
+    islandText.TextXAlignment = Enum.TextXAlignment.Left
     islandText.Parent = island
-    Theme.Register(islandText, "TextColor3", "accent")
+    Theme.Register(islandText, "TextColor3", "text")
+
+    task.spawn(function()
+        while island.Parent do
+            tween(is, 1.2, {Transparency = 0.2, Thickness = 2.5}, Enum.EasingStyle.Sine):Play()
+            task.wait(1.2)
+            tween(is, 1.2, {Transparency = 0.7, Thickness = 1}, Enum.EasingStyle.Sine):Play()
+            task.wait(1.2)
+        end
+    end)
+
+    task.spawn(function()
+        while island.Parent do
+            ig.Offset = Vector2.new(-1, 0)
+            tween(ig, 1.5, {Offset = Vector2.new(1, 0)}, Enum.EasingStyle.Linear):Play()
+            task.wait(3)
+        end
+    end)
+
+    task.spawn(function()
+        while island.Parent do
+            liveDot.BackgroundTransparency = 1
+            task.wait(0.5)
+            liveDot.BackgroundTransparency = 0
+            task.wait(1)
+        end
+    end)
 
     function self:AddTab(name)
         local btn = Instance.new("TextButton")
@@ -163,11 +223,15 @@ function Window.Create(Theme, Components)
         scroll.Parent = contentArea
         Theme.Register(scroll, "ScrollBarImageColor3", "border")
 
-        -- Grid Layout untuk Card Statistik
         local grid = Instance.new("UIGridLayout")
-        grid.CellSize = UDim2.fromOffset(190, 65)
+        grid.CellSize = UDim2.fromOffset(185, 65)
         grid.CellPadding = UDim2.fromOffset(8, 8)
         grid.Parent = scroll
+        
+        local pad = Instance.new("UIPadding")
+        pad.PaddingTop = UDim.new(0, 8)
+        pad.PaddingLeft = UDim.new(0, 8)
+        pad.Parent = scroll
 
         table.insert(self.Tabs, { Button = btn, Scroll = scroll })
 
@@ -195,10 +259,10 @@ function Window.Create(Theme, Components)
             task.wait(0.3)
             main.Visible = false
             island.Visible = true
-            island.Size = UDim2.fromOffset(0, 30)
-            tween(island, 0.5, {Size = UDim2.fromOffset(120, 30)}, Enum.EasingStyle.Elastic):Play()
+            island.Size = UDim2.fromOffset(0, 32)
+            tween(island, 0.5, {Size = UDim2.fromOffset(130, 32)}, Enum.EasingStyle.Elastic):Play()
         else
-            tween(island, 0.3, {Size = UDim2.fromOffset(0, 30)}, Enum.EasingStyle.Back):Play()
+            tween(island, 0.3, {Size = UDim2.fromOffset(0, 32)}, Enum.EasingStyle.Back):Play()
             task.wait(0.3)
             island.Visible = false
             main.Visible = true
@@ -210,7 +274,9 @@ function Window.Create(Theme, Components)
 
     resizeBtn.MouseButton1Click:Connect(toggleIsland)
     island.InputBegan:Connect(function(input)
-        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then toggleIsland() end
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then 
+            toggleIsland() 
+        end
     end)
 
     closeBtn.MouseButton1Click:Connect(function() gui:Destroy() end)
@@ -240,8 +306,10 @@ function Window.Create(Theme, Components)
             local newY = startPos.Y.Offset + delta.Y
             local vp = workspace.CurrentCamera.ViewportSize
             local mainSize = main.AbsoluteSize
+            
             newX = math.clamp(newX, 0, vp.X - mainSize.X)
             newY = math.clamp(newY, 0, vp.Y - mainSize.Y)
+            
             main.Position = UDim2.fromOffset(newX, newY)
         end
     end)
