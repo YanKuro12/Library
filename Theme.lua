@@ -1,14 +1,16 @@
 local Theme = {}
 
 Theme.List = {
-    KuroDark = { name="KuroDark", 
-accent=Color3.fromRGB(138, 43, 226), 
-surface=Color3.fromRGB(25, 25, 30), 
-surfaceAlt=Color3.fromRGB(35, 35, 42), 
-bg=Color3.fromRGB(15, 15, 20), 
-border=Color3.fromRGB(50, 50, 60), 
-text=Color3.fromRGB(255, 255, 255), 
-textMuted=Color3.fromRGB(160, 160, 170) },
+    KuroDark = {
+    name = "KuroDark",
+    accent = Color3.fromRGB(139, 124, 246),
+    surface = Color3.fromRGB(21, 26, 35),
+    surfaceAlt = Color3.fromRGB(28, 36, 48),
+    bg = Color3.fromRGB(13, 17, 23),
+    border = Color3.fromRGB(42, 52, 66),
+    text = Color3.fromRGB(230, 234, 240),
+    textMuted = Color3.fromRGB(145, 157, 174)
+}
     Gold = { name="Gold", accent=Color3.fromRGB(218,180,90), surface=Color3.fromRGB(24,24,28), surfaceAlt=Color3.fromRGB(34,34,40), bg=Color3.fromRGB(14,14,17), border=Color3.fromRGB(65,60,45), text=Color3.fromRGB(255,255,255), textMuted=Color3.fromRGB(170,168,160) },
     Obsidian = { name="Obsidian", accent=Color3.fromRGB(130,200,255), surface=Color3.fromRGB(20,22,28), surfaceAlt=Color3.fromRGB(28,30,38), bg=Color3.fromRGB(10,12,16), border=Color3.fromRGB(45,50,60), text=Color3.fromRGB(235,240,250), textMuted=Color3.fromRGB(150,160,180) },
     Neon = { name="Neon", accent=Color3.fromRGB(255,80,200), surface=Color3.fromRGB(18,15,25), surfaceAlt=Color3.fromRGB(28,22,38), bg=Color3.fromRGB(8,5,12), border=Color3.fromRGB(200,50,180), text=Color3.fromRGB(255,255,255), textMuted=Color3.fromRGB(200,190,230) },
