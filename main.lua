@@ -1,7 +1,7 @@
 local Library = {}
 
 local function fetch(fileName)
-    local url = "https://raw.githubusercontent.com/YanKuro12/Kuro-Hub/main/Library/" .. fileName
+    local url = "https://raw.githubusercontent.com/YanKuro12/Library/main/" .. fileName
     local success, result = pcall(function()
         return loadstring(game:HttpGet(url))()
     end)
