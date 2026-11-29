@@ -985,4 +985,80 @@ function Components.CreateSlider(parent, Theme, titleText, descText, min, max, s
     return { get = function() return currentVal end, set = setValue }
 end
 
+function Components.CreateButton(parent, Theme, titleText, descText, actionText, callback)
+    local inSection = parent and parent.Name == "SectionBox"
+    addDividerIfNeeded(parent, Theme)
+
+    local row = Instance.new("Frame")
+    row.Name = "KuroButtonRow"
+    row.Size = UDim2.new(1, 0, 0, 38)
+    row.BackgroundColor3 = Theme.Current.surfaceAlt
+    row.BackgroundTransparency = inSection and 1 or 0
+    row.BorderSizePixel = 0
+    row.Parent = parent
+
+    if not inSection then
+        Theme.Register(row, "BackgroundColor3", "surfaceAlt")
+        createCorner(row, 9)
+        createStroke(row, Theme, 0.55)
+    end
+
+    local title = createLabel(
+        row,
+        Theme,
+        titleText,
+        UDim2.new(1, -105, 0, 38),
+        UDim2.fromOffset(12, 0),
+        Theme.Current.text,
+        11,
+        Enum.Font.GothamSemibold
+    )
+    title.TextTruncate = Enum.TextTruncate.AtEnd
+    Theme.Register(title, "TextColor3", "text")
+
+    attachInfoTooltip(row, title, Theme, descText)
+
+    local actionBtn = Instance.new("TextButton")
+    actionBtn.Name = "ActionPill"
+    actionBtn.AnchorPoint = Vector2.new(1, 0.5)
+    actionBtn.Position = UDim2.new(1, -10, 0.5, 0)
+    actionBtn.Size = UDim2.fromOffset(68, 22)
+    actionBtn.BackgroundColor3 = Theme.Current.accent
+    actionBtn.BorderSizePixel = 0
+    actionBtn.Text = tostring(actionText or "Buy")
+    actionBtn.TextColor3 = Theme.Current.bg
+    actionBtn.Font = Enum.Font.GothamBold
+    actionBtn.TextSize = 10
+    actionBtn.AutoButtonColor = false
+    actionBtn.Parent = row
+
+    createCorner(actionBtn, 6)
+    Theme.Register(actionBtn, "BackgroundColor3", "accent")
+    Theme.Register(actionBtn, "TextColor3", "bg")
+
+    local busy = false
+    actionBtn.MouseButton1Click:Connect(function()
+        if busy then
+            return
+        end
+        busy = true
+
+        tween(actionBtn, 0.1, { Size = UDim2.fromOffset(62, 20) })
+        task.delay(0.1, function()
+            tween(actionBtn, 0.12, { Size = UDim2.fromOffset(68, 22) })
+        end)
+
+        if callback then
+            callback()
+        end
+
+        task.delay(0.6, function()
+            busy = false
+        end)
+    end)
+
+    return actionBtn
+end
+
+
 return Components
