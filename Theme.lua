@@ -22,21 +22,51 @@ Theme.List = {
 Theme.Current = Theme.List.KuroDark
 Theme.Elements = { accent = {}, surface = {}, surfaceAlt = {}, border = {}, text = {}, textMuted = {}, bg = {} }
 
-function Theme.Register(instance, prop, themeKey)
-    if Theme.Elements[themeKey] then
-        table.insert(Theme.Elements[themeKey], {instance = instance, prop = prop})
+
+function Theme.Register(instance, prop, themeKey, updateCallback)
+    if not instance or not Theme.Elements[themeKey] then
+        return
     end
+
+    table.insert(Theme.Elements[themeKey], {
+        instance = instance,
+        prop = prop,
+        update = updateCallback
+    })
 end
 
 function Theme.Apply(themeName)
     local newTheme = Theme.List[themeName]
-    if not newTheme then return end
+    if not newTheme then
+        return false
+    end
+
     Theme.Current = newTheme
+
     for key, list in pairs(Theme.Elements) do
-        for _, obj in ipairs(list) do
-            obj.instance[obj.prop] = newTheme[key]
+        for i = #list, 1, -1 do
+            local entry = list[i]
+            local instance = entry.instance
+
+            if not instance or not instance.Parent then
+                table.remove(list, i)
+            else
+                local success, err = pcall(function()
+                    if entry.update then
+                        entry.update(newTheme[key], newTheme)
+                    else
+                        instance[entry.prop] = newTheme[key]
+                    end
+                end)
+
+                if not success then
+                    warn("[KuroTheme] Failed to update element:", err)
+                end
+            end
         end
     end
+
+    return true
 end
 
 return Theme
