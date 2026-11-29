@@ -1,8 +1,8 @@
 local TweenService = game:GetService("TweenService")
 local Components = {}
 
-local function tween(obj, time, props)
-    return TweenService:Create(obj, TweenInfo.new(time, Enum.EasingStyle.Quint, Enum.EasingDirection.Out), props)
+local function tween(obj, time, props, style)
+    return TweenService:Create(obj, TweenInfo.new(time, style or Enum.EasingStyle.Quint, Enum.EasingDirection.Out), props)
 end
 
 function Components.CreateCard(parent, Theme, titleText)
@@ -79,6 +79,51 @@ function Components.CreateToggle(parent, Theme, titleText, descText, initial, ca
     
     toggle.MouseButton1Click:Connect(function() setState(not state) end)
     return { get = function() return state end, set = setState }
+end
+
+function Components.CreateTextbox(parent, Theme, titleText, descText, placeholder, initial, callback)
+    local card = Instance.new("Frame")
+    card.Size = UDim2.new(1, 0, 0, 65)
+    card.BackgroundColor3 = Theme.Current.surfaceAlt
+    card.Parent = parent
+    Theme.Register(card, "BackgroundColor3", "surfaceAlt")
+    
+    local c = Instance.new("UICorner") c.CornerRadius = UDim.new(0, 6) c.Parent = card
+    
+    local t = Instance.new("TextLabel")
+    t.Size = UDim2.new(1, -20, 0, 16) t.Position = UDim2.fromOffset(10, 8)
+    t.BackgroundTransparency = 1 t.Text = titleText t.TextColor3 = Theme.Current.text
+    t.Font = Enum.Font.GothamSemibold t.TextSize = 11 t.TextXAlignment = Enum.TextXAlignment.Left t.Parent = card
+    Theme.Register(t, "TextColor3", "text")
+    
+    local d = Instance.new("TextLabel")
+    d.Size = UDim2.new(1, -20, 0, 14) d.Position = UDim2.fromOffset(10, 24)
+    d.BackgroundTransparency = 1 d.Text = descText d.TextColor3 = Theme.Current.textMuted
+    d.Font = Enum.Font.Gotham d.TextSize = 9 d.TextXAlignment = Enum.TextXAlignment.Left d.Parent = card
+    Theme.Register(d, "TextColor3", "textMuted")
+    
+    local box = Instance.new("TextBox")
+    box.Size = UDim2.new(1, -20, 0, 20) box.Position = UDim2.fromOffset(10, 40)
+    box.BackgroundColor3 = Theme.Current.bg
+    box.PlaceholderText = placeholder
+    box.Text = initial or ""
+    box.TextColor3 = Theme.Current.text
+    box.PlaceholderColor3 = Theme.Current.textMuted
+    box.Font = Enum.Font.Gotham
+    box.TextSize = 10
+    box.TextXAlignment = Enum.TextXAlignment.Left
+    box.ClearTextOnFocus = false
+    box.Parent = card
+    Theme.Register(box, "BackgroundColor3", "bg")
+    Theme.Register(box, "TextColor3", "text")
+    
+    Instance.new("UICorner", box).CornerRadius = UDim.new(0, 4)
+    
+    box.FocusLost:Connect(function()
+        if callback then callback(box.Text) end
+    end)
+    
+    return box
 end
 
 function Components.CreateSearchBar(parent, Theme, placeholder, callback)
