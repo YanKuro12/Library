@@ -224,6 +224,17 @@ function Window.Create(Theme, Components)
         scroll.Visible = false
         scroll.Parent = contentArea
 
+        local listLayout = Instance.new("UIListLayout")
+    listLayout.Padding = UDim.new(0, 8)
+    listLayout.SortOrder = Enum.SortOrder.LayoutOrder
+    listLayout.Parent = scroll
+    
+    local pad = Instance.new("UIPadding")
+    pad.PaddingTop = UDim.new(0, 10)
+    pad.PaddingLeft = UDim.new(0, 10)
+    pad.PaddingRight = UDim.new(0, 10)
+    pad.Parent = scroll
+
         table.insert(self.Tabs, { Button = btn, Scroll = scroll })
 
         btn.MouseButton1Click:Connect(function()
