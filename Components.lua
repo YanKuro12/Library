@@ -862,4 +862,127 @@ function Components.CreateThemeCard(parent, Theme, themeName, currentThemeName, 
     return btn
 end
 
+function Components.CreateSlider(parent, Theme, titleText, descText, min, max, step, initial, callback)
+    local inSection = parent and parent.Name == "SectionBox"
+    addDividerIfNeeded(parent, Theme)
+
+    step = step or 1
+    local currentVal = math.clamp(initial or min, min, max)
+    local dragging = false
+
+    local row = Instance.new("Frame")
+    row.Name = "KuroSliderRow"
+    row.Size = UDim2.new(1, 0, 0, 50)
+    row.BackgroundColor3 = Theme.Current.surfaceAlt
+    row.BackgroundTransparency = inSection and 1 or 0
+    row.BorderSizePixel = 0
+    row.Parent = parent
+
+    if not inSection then
+        Theme.Register(row, "BackgroundColor3", "surfaceAlt")
+        createCorner(row, 9)
+        createStroke(row, Theme, 0.55)
+    end
+
+    local title = createLabel(
+        row,
+        Theme,
+        titleText,
+        UDim2.new(1, -70, 0, 24),
+        UDim2.fromOffset(12, 4),
+        Theme.Current.text,
+        11,
+        Enum.Font.GothamSemibold
+    )
+    Theme.Register(title, "TextColor3", "text")
+    attachInfoTooltip(row, title, Theme, descText)
+
+    local valLabel = createLabel(
+        row,
+        Theme,
+        tostring(currentVal),
+        UDim2.fromOffset(45, 24),
+        UDim2.new(1, -57, 0, 4),
+        Theme.Current.accent,
+        11,
+        Enum.Font.GothamBold
+    )
+    valLabel.TextXAlignment = Enum.TextXAlignment.Right
+    Theme.Register(valLabel, "TextColor3", "accent")
+
+    local track = Instance.new("TextButton")
+    track.Name = "SliderTrack"
+    track.Size = UDim2.new(1, -24, 0, 5)
+    track.Position = UDim2.fromOffset(12, 35)
+    track.BackgroundColor3 = Theme.Current.bg
+    track.BorderSizePixel = 0
+    track.Text = ""
+    track.AutoButtonColor = false
+    track.Parent = row
+    createCorner(track, 5)
+    Theme.Register(track, "BackgroundColor3", "bg")
+
+    local fill = Instance.new("Frame")
+    fill.Name = "SliderFill"
+    fill.Size = UDim2.new(0, 0, 1, 0)
+    fill.BackgroundColor3 = Theme.Current.accent
+    fill.BorderSizePixel = 0
+    fill.Parent = track
+    createCorner(fill, 5)
+    Theme.Register(fill, "BackgroundColor3", "accent")
+
+    local knob = Instance.new("Frame")
+    knob.Name = "SliderKnob"
+    knob.Size = UDim2.fromOffset(12, 12)
+    knob.Position = UDim2.new(0, -6, 0.5, -6)
+    knob.BackgroundColor3 = Color3.fromRGB(245, 246, 250)
+    knob.BorderSizePixel = 0
+    knob.Parent = track
+    createCorner(knob, 12)
+
+    local function setValue(val)
+        val = math.clamp(val, min, max)
+        local snapped = math.floor((val - min) / step + 0.5) * step + min
+        snapped = math.clamp(snapped, min, max)
+        local decimals = step < 1 and 1 or 0
+        currentVal = tonumber(string.format("%." .. decimals .. "f", snapped))
+
+        local ratio = (currentVal - min) / (max - min)
+        fill.Size = UDim2.new(ratio, 0, 1, 0)
+        knob.Position = UDim2.new(ratio, -6, 0.5, -6)
+        valLabel.Text = tostring(currentVal)
+
+        if callback then
+            callback(currentVal)
+        end
+    end
+
+    local function updateFromInput(inputX)
+        local ratio = math.clamp((inputX - track.AbsolutePosition.X) / track.AbsoluteSize.X, 0, 1)
+        setValue(min + ratio * (max - min))
+    end
+
+    track.InputBegan:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = true
+            updateFromInput(input.Position.X)
+        end
+    end)
+
+    UserInputService.InputChanged:Connect(function(input)
+        if dragging and (input.UserInputType == Enum.UserInputType.MouseMovement or input.UserInputType == Enum.UserInputType.Touch) then
+            updateFromInput(input.Position.X)
+        end
+    end)
+
+    UserInputService.InputEnded:Connect(function(input)
+        if input.UserInputType == Enum.UserInputType.MouseButton1 or input.UserInputType == Enum.UserInputType.Touch then
+            dragging = false
+        end
+    end)
+
+    setValue(currentVal)
+    return { get = function() return currentVal end, set = setValue }
+end
+
 return Components
