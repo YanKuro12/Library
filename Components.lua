@@ -329,6 +329,12 @@ function Components.CreateToggle(
 
     local state = initial == true
 
+    Theme.Register(toggle, "BackgroundColor3", "accent", function(_, currentTheme)
+    toggle.BackgroundColor3 = state
+        and currentTheme.accent
+        or currentTheme.border
+end)
+
     local toggle = Instance.new("TextButton")
     toggle.AnchorPoint = Vector2.new(1, 0.5)
     toggle.Position = UDim2.new(1, -12, 0.5, 0)
