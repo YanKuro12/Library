@@ -14,7 +14,7 @@ function Window.Create(Theme, Components)
     local gui = Instance.new("ScreenGui")
     gui.Name = "KuroLibraryUI"
     gui.ResetOnSpawn = false
-    gui.IgnoreGuiInset = true
+    gui.IgnoreGuiInset = true 
     gui.Parent = game:GetService("CoreGui")
     
     local main = Instance.new("Frame")
@@ -59,8 +59,6 @@ function Window.Create(Theme, Components)
     
     local sidePad = Instance.new("UIPadding") 
     sidePad.PaddingTop = UDim.new(0, 15) 
-    sidePad.PaddingLeft = UDim.new(0, 8)
-    sidePad.PaddingRight = UDim.new(0, 8)
     sidePad.Parent = sidebar
 
     local contentArea = Instance.new("Frame")
@@ -80,11 +78,10 @@ function Window.Create(Theme, Components)
     header.Parent = contentArea
     Theme.Register(header, "TextColor3", "text")
 
-    -- DYNAMIC ISLAND MENTOK KE ATAS
     local island = Instance.new("Frame")
     island.Name = "DynamicIsland"
     island.Size = UDim2.fromOffset(0, 30)
-    island.Position = UDim2.new(0.5, 0, 0, 0) -- Posisi mentok atas
+    island.Position = UDim2.new(0.5, 0, 0, 0) 
     island.AnchorPoint = Vector2.new(0.5, 0)
     island.BackgroundColor3 = Theme.Current.surface
     island.Visible = true
@@ -93,7 +90,7 @@ function Window.Create(Theme, Components)
     Theme.Register(island, "BackgroundColor3", "surface")
     
     local ic = Instance.new("UICorner") 
-    ic.CornerRadius = UDim.new(0, 0, 0, 15) -- Bawah melengkung, atas rata
+    ic.CornerRadius = UDim.new(0, 0, 0, 15) 
     ic.Parent = island
     
     local is = Instance.new("UIStroke") is.Color = Theme.Current.border is.Parent = island
@@ -119,16 +116,17 @@ function Window.Create(Theme, Components)
 
     function self:AddTab(name)
         local tabBtn = Instance.new("TextButton")
-        tabBtn.Size = UDim2.new(1, 0, 0, 35)
+        tabBtn.Size = UDim2.fromOffset(130, 35) -- LEBAR FIX 130PX
         tabBtn.BackgroundColor3 = Theme.Current.bg
         tabBtn.BackgroundTransparency = 1 
         tabBtn.Text = "  " .. name 
         tabBtn.TextXAlignment = Enum.TextXAlignment.Left
+        tabBtn.TextYAlignment = Enum.TextYAlignment.Center
         tabBtn.TextColor3 = Theme.Current.textMuted
         tabBtn.Font = Enum.Font.GothamSemibold
         tabBtn.TextSize = 12
-        tabBtn.TextWrapped = false -- Biar teks gak turun ke bawah
-        tabBtn.TextTruncate = Enum.TextTruncate.AtEnd
+        tabBtn.TextWrapped = false 
+        tabBtn.TextTruncate = Enum.TextTruncate.AtEnd 
         tabBtn.Parent = sidebar
         Theme.Register(tabBtn, "TextColor3", "textMuted")
         Instance.new("UICorner", tabBtn).CornerRadius = UDim.new(0, 6)
