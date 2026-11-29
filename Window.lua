@@ -9,11 +9,12 @@ local function tween(obj, time, props, style)
 end
 
 function Window.Create(Theme, Components)
-    local self = { Tabs = {}, CurrentTab = nil, IsMinimized = false, SaveSize = UDim2.fromOffset(600, 420) }
+    local self = { Tabs = {}, CurrentTab = nil, IsMinimized = false, SaveSize = UDim2.fromOffset(600, 400) }
     
     local gui = Instance.new("ScreenGui")
     gui.Name = "KuroLibraryUI"
     gui.ResetOnSpawn = false
+    gui.IgnoreGuiInset = true
     gui.Parent = game:GetService("CoreGui")
     
     local main = Instance.new("Frame")
@@ -27,7 +28,7 @@ function Window.Create(Theme, Components)
     main.Parent = gui
     Theme.Register(main, "BackgroundColor3", "bg")
     
-    local mc = Instance.new("UICorner") mc.CornerRadius = UDim.new(0, 12) mc.Parent = main
+    local mc = Instance.new("UICorner") mc.CornerRadius = UDim.new(0, 10) mc.Parent = main
     local ms = Instance.new("UIStroke") ms.Color = Theme.Current.border ms.Thickness = 1 ms.Parent = main
     Theme.Register(ms, "Color", "border")
     
@@ -35,9 +36,9 @@ function Window.Create(Theme, Components)
     local function updateScale()
         local vp = Camera and Camera.ViewportSize or Vector2.new(1280, 720)
         local scaleX = (vp.X * 0.92) / 600
-        local scaleY = (vp.Y * 0.92) / 420
+        local scaleY = (vp.Y * 0.92) / 400
         uis.Scale = math.clamp(math.min(scaleX, scaleY), 0.4, 1.1)
-        if vp.Y > vp.X then main.Size = UDim2.fromOffset(450, 550) else main.Size = self.SaveSize end
+        if vp.Y > vp.X then main.Size = UDim2.fromOffset(450, 500) else main.Size = self.SaveSize end
     end
     updateScale()
     if Camera then Camera:GetPropertyChangedSignal("ViewportSize"):Connect(updateScale) end
@@ -51,7 +52,7 @@ function Window.Create(Theme, Components)
     Instance.new("UICorner", sidebar).CornerRadius = UDim.new(0, 8)
     
     local sideLayout = Instance.new("UIListLayout") 
-    sideLayout.Padding = UDim.new(0, 4) 
+    sideLayout.Padding = UDim.new(0, 5) 
     sideLayout.HorizontalAlignment = Enum.HorizontalAlignment.Center
     sideLayout.SortOrder = Enum.SortOrder.LayoutOrder
     sideLayout.Parent = sidebar
@@ -79,11 +80,11 @@ function Window.Create(Theme, Components)
     header.Parent = contentArea
     Theme.Register(header, "TextColor3", "text")
 
-    -- DYNAMIC ISLAND MENTOK KE ATAS (Y = 0)
+    -- DYNAMIC ISLAND MENTOK KE ATAS
     local island = Instance.new("Frame")
     island.Name = "DynamicIsland"
-    island.Size = UDim2.fromOffset(0, 35)
-    island.Position = UDim2.new(0.5, 0, 0, 0) -- Mentok Atas
+    island.Size = UDim2.fromOffset(0, 30)
+    island.Position = UDim2.new(0.5, 0, 0, 0) -- Posisi mentok atas
     island.AnchorPoint = Vector2.new(0.5, 0)
     island.BackgroundColor3 = Theme.Current.surface
     island.Visible = true
@@ -91,7 +92,10 @@ function Window.Create(Theme, Components)
     island.Parent = gui
     Theme.Register(island, "BackgroundColor3", "surface")
     
-    Instance.new("UICorner", island).CornerRadius = UDim.new(0, 0, 0, 20) -- Bawah bulat, atas rata
+    local ic = Instance.new("UICorner") 
+    ic.CornerRadius = UDim.new(0, 0, 0, 15) -- Bawah melengkung, atas rata
+    ic.Parent = island
+    
     local is = Instance.new("UIStroke") is.Color = Theme.Current.border is.Parent = island
     Theme.Register(is, "Color", "border")
     
@@ -101,14 +105,14 @@ function Window.Create(Theme, Components)
     islandText.Text = "KURO HUB"
     islandText.TextColor3 = Theme.Current.accent
     islandText.Font = Enum.Font.GothamBold
-    islandText.TextSize = 12
+    islandText.TextSize = 11
     islandText.TextTransparency = 1
     islandText.Parent = island
     Theme.Register(islandText, "TextColor3", "accent")
     
     task.spawn(function()
         task.wait(0.5)
-        tween(island, 0.6, {Size = UDim2.fromOffset(140, 35)}, Enum.EasingStyle.Elastic):Play()
+        tween(island, 0.6, {Size = UDim2.fromOffset(140, 30)}, Enum.EasingStyle.Elastic):Play()
         task.wait(0.3)
         tween(islandText, 0.4, {TextTransparency = 0}):Play()
     end)
@@ -123,7 +127,8 @@ function Window.Create(Theme, Components)
         tabBtn.TextColor3 = Theme.Current.textMuted
         tabBtn.Font = Enum.Font.GothamSemibold
         tabBtn.TextSize = 12
-        tabBtn.TextWrapped = false -- Fix teks vertikal
+        tabBtn.TextWrapped = false -- Biar teks gak turun ke bawah
+        tabBtn.TextTruncate = Enum.TextTruncate.AtEnd
         tabBtn.Parent = sidebar
         Theme.Register(tabBtn, "TextColor3", "textMuted")
         Instance.new("UICorner", tabBtn).CornerRadius = UDim.new(0, 6)
@@ -132,15 +137,15 @@ function Window.Create(Theme, Components)
         scroll.Size = UDim2.new(1, 0, 1, -40)
         scroll.Position = UDim2.fromOffset(0, 40) 
         scroll.BackgroundTransparency = 1
-        scroll.ScrollBarThickness = 3
+        scroll.ScrollBarThickness = 2
         scroll.ScrollBarImageColor3 = Theme.Current.border
         scroll.AutomaticCanvasSize = Enum.AutomaticSize.Y
         scroll.Visible = false
         scroll.Parent = contentArea
         local layout = Instance.new("UIListLayout") 
-        layout.Padding = UDim.new(0, 10) 
+        layout.Padding = UDim.new(0, 8) 
         layout.Parent = scroll
-        local pad = Instance.new("UIPadding") pad.PaddingRight = UDim.new(0, 10) pad.Parent = scroll
+        local pad = Instance.new("UIPadding") pad.PaddingRight = UDim.new(0, 5) pad.Parent = scroll
 
         tabBtn.MouseButton1Click:Connect(function()
             for _, s in pairs(contentArea:GetChildren()) do
@@ -164,13 +169,13 @@ function Window.Create(Theme, Components)
             task.wait(0.4)
             main.Visible = false
             island.Visible = true
-            island.Size = UDim2.fromOffset(0, 35)
+            island.Size = UDim2.fromOffset(0, 30)
             islandText.TextTransparency = 1
-            tween(island, 0.5, {Size = UDim2.fromOffset(140, 35)}, Enum.EasingStyle.Elastic):Play()
+            tween(island, 0.5, {Size = UDim2.fromOffset(140, 30)}, Enum.EasingStyle.Elastic):Play()
             task.wait(0.3)
             tween(islandText, 0.3, {TextTransparency = 0}):Play()
         else
-            tween(island, 0.3, {Size = UDim2.fromOffset(0, 35)}, Enum.EasingStyle.Back):Play()
+            tween(island, 0.3, {Size = UDim2.fromOffset(0, 30)}, Enum.EasingStyle.Back):Play()
             tween(islandText, 0.2, {TextTransparency = 1}):Play()
             task.wait(0.3)
             island.Visible = false
