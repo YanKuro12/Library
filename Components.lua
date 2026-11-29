@@ -209,23 +209,24 @@ function Components.CreateSearchBar(parent, Theme, placeholder, callback)
     createCorner(frame, 9)
     createStroke(frame, Theme, 0.4)
 
-    local icon = createLabel(
-        frame,
-        Theme,
-        "⌕",
-        UDim2.fromOffset(24, 30),
-        UDim2.fromOffset(10, 4),
-        Theme.Current.textMuted,
-        20
-    )
+    local icon = Instance.new("ImageLabel")
+    icon.Name = "SearchIcon"
+    icon.AnchorPoint = Vector2.new(0, 0.5)
+    icon.Size = UDim2.fromOffset(15, 15)
+    icon.Position = UDim2.new(0, 12, 0.5, 0)
+    icon.BackgroundTransparency = 1
+    icon.Image = "rbxassetid://10734943674"
+    icon.ImageColor3 = Theme.Current.textMuted
+    icon.ScaleType = Enum.ScaleType.Fit
+    icon.Parent = frame
 
-    Theme.Register(icon, "TextColor3", "textMuted")
+    Theme.Register(icon, "ImageColor3", "textMuted")
 
     local box = Instance.new("TextBox")
 
     box.Name = "SearchInput"
-    box.Size = UDim2.new(1, -48, 1, 0)
-    box.Position = UDim2.fromOffset(38, 0)
+    box.Size = UDim2.new(1, -46, 1, 0)
+    box.Position = UDim2.fromOffset(36, 0)
     box.BackgroundTransparency = 1
     box.PlaceholderText = placeholder or "Search..."
     box.Text = ""
