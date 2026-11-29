@@ -346,7 +346,7 @@ function Window.Create(Theme, Components)
         end
     end)
 
-    -- Tab Selection
+        -- Tab Selection
 
     local function SelectTab(selectedTab)
         if not selectedTab then
@@ -357,41 +357,79 @@ function Window.Create(Theme, Components)
 
         for _, tab in ipairs(self.Tabs) do
             local active = tab == selectedTab
-
             tab.Scroll.Visible = active
 
             tween(tab.Button, 0.18, {
                 BackgroundColor3 = active
                     and Theme.Current.accent
-                    or Theme.Current.surfaceAlt,
+                    or Theme.Current.surfaceAlt
+            })
 
+            tween(tab.Label, 0.18, {
                 TextColor3 = active
                     and Theme.Current.bg
                     or Theme.Current.textMuted
             })
+
+            if tab.Icon then
+                tween(tab.Icon, 0.18, {
+                    ImageColor3 = active
+                        and Theme.Current.bg
+                        or Theme.Current.textMuted
+                })
+            end
         end
     end
 
-    function self:AddTab(name)
+    function self:AddTab(name, iconId)
         local btn = Instance.new("TextButton")
         btn.Name = "Tab_" .. tostring(name)
         btn.Size = UDim2.fromOffset(0, 32)
         btn.AutomaticSize = Enum.AutomaticSize.X
         btn.BackgroundColor3 = Theme.Current.surfaceAlt
         btn.BorderSizePixel = 0
-        btn.Text = tostring(name)
-        btn.TextColor3 = Theme.Current.textMuted
-        btn.Font = Enum.Font.GothamSemibold
-        btn.TextSize = 11
+        btn.Text = ""
         btn.AutoButtonColor = false
         btn.Parent = tabScroll
 
+        createCorner(btn, 7)
+
+        local btnLayout = Instance.new("UIListLayout")
+        btnLayout.FillDirection = Enum.FillDirection.Horizontal
+        btnLayout.VerticalAlignment = Enum.VerticalAlignment.Center
+        btnLayout.Padding = UDim.new(0, 6)
+        btnLayout.SortOrder = Enum.SortOrder.LayoutOrder
+        btnLayout.Parent = btn
+
         local tabPadding = Instance.new("UIPadding")
-        tabPadding.PaddingLeft = UDim.new(0, 12)
-        tabPadding.PaddingRight = UDim.new(0, 12)
+        tabPadding.PaddingLeft = UDim.new(0, 10)
+        tabPadding.PaddingRight = UDim.new(0, 11)
         tabPadding.Parent = btn
 
-        createCorner(btn, 7)
+        local tabIcon = nil
+        if iconId then
+            tabIcon = Instance.new("ImageLabel")
+            tabIcon.Name = "TabIcon"
+            tabIcon.Size = UDim2.fromOffset(13, 13)
+            tabIcon.BackgroundTransparency = 1
+            tabIcon.Image = iconId
+            tabIcon.ImageColor3 = Theme.Current.textMuted
+            tabIcon.ScaleType = Enum.ScaleType.Fit
+            tabIcon.LayoutOrder = 0
+            tabIcon.Parent = btn
+        end
+
+        local tabLabel = Instance.new("TextLabel")
+        tabLabel.Name = "TabTitle"
+        tabLabel.Size = UDim2.fromOffset(0, 32)
+        tabLabel.AutomaticSize = Enum.AutomaticSize.X
+        tabLabel.BackgroundTransparency = 1
+        tabLabel.Text = tostring(name)
+        tabLabel.TextColor3 = Theme.Current.textMuted
+        tabLabel.Font = Enum.Font.GothamSemibold
+        tabLabel.TextSize = 11
+        tabLabel.LayoutOrder = 1
+        tabLabel.Parent = btn
 
         local scroll = Instance.new("ScrollingFrame")
         scroll.Name = "Content_" .. tostring(name)
@@ -422,6 +460,8 @@ function Window.Create(Theme, Components)
 
         local tabData = {
             Button = btn,
+            Label = tabLabel,
+            Icon = tabIcon,
             Scroll = scroll,
             Name = name
         }
@@ -429,7 +469,10 @@ function Window.Create(Theme, Components)
         Theme.Register(btn, "BackgroundColor3", "surfaceAlt", function(_, newTheme)
             local isActive = self.CurrentTab == tabData
             btn.BackgroundColor3 = isActive and newTheme.accent or newTheme.surfaceAlt
-            btn.TextColor3 = isActive and newTheme.bg or newTheme.textMuted
+            tabLabel.TextColor3 = isActive and newTheme.bg or newTheme.textMuted
+            if tabIcon then
+                tabIcon.ImageColor3 = isActive and newTheme.bg or newTheme.textMuted
+            end
         end)
 
         table.insert(self.Tabs, tabData)
@@ -444,8 +487,6 @@ function Window.Create(Theme, Components)
 
         return scroll
     end
-
-    -- Minimize / Restore
 
     local function toggleIsland()
         if transitioning or destroyed then
