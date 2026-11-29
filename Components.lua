@@ -863,6 +863,7 @@ function Components.CreateThemeCard(parent, Theme, themeName, currentThemeName, 
 end
 
 function Components.CreateSlider(parent, Theme, titleText, descText, min, max, step, initial, callback)
+    local UserInputService = game:GetService("UserInputService")
     local inSection = parent and parent.Name == "SectionBox"
     addDividerIfNeeded(parent, Theme)
 
