@@ -381,6 +381,16 @@ function Window.Create(Theme, Components)
         end
     end
 
+        connect(settingsBtn.MouseButton1Click, function()
+        for _, tab in ipairs(self.Tabs) do
+            if tab.Name == "Settings" then
+                SelectTab(tab)
+                break
+            end
+        end
+    end)
+
+
     function self:AddTab(name, iconId)
         local btn = Instance.new("TextButton")
         btn.Name = "Tab_" .. tostring(name)
