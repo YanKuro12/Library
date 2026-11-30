@@ -75,5 +75,6 @@ Library.Window = fetch("Window.lua")
 Library.Webhook = fetch("Webhook.lua")
 Library.Events = fetch("Events.lua")
 Library.Quest = fetch("Quest.lua")
+Library.Status = fetch("Status.lua")
 
 return Library
