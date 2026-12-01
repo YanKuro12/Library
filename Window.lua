@@ -4,7 +4,7 @@ local Players = game:GetService("Players")
 
 local Window = {}
 
-local WINDOW_SIZE = UDim2.fromOffset(500, 350)
+local WINDOW_SIZE = UDim2.fromOffset(620, 365)
 local ISLAND_SIZE = UDim2.fromOffset(142, 38)
 
 local function tween(obj, time, props, style)
@@ -76,8 +76,6 @@ function Window.Create(Theme, Components)
         table.clear(connections)
     end)
 
-    -- Main Window
-
     local main = Instance.new("Frame")
     main.Name = "Main"
     main.AnchorPoint = Vector2.new(0.5, 0.5)
@@ -99,8 +97,6 @@ function Window.Create(Theme, Components)
     mainStroke.Parent = main
 
     Theme.Register(mainStroke, "Color", "accent")
-
-    -- Header
 
     local header = Instance.new("Frame")
     header.Name = "Header"
@@ -134,8 +130,6 @@ function Window.Create(Theme, Components)
     title.Parent = header
 
     Theme.Register(title, "TextColor3", "text")
-
-    -- Header Buttons
 
     local function CreateHeaderBtn(iconId, customColor, positionX)
         local btn = Instance.new("TextButton")
@@ -196,8 +190,6 @@ function Window.Create(Theme, Components)
         -40
     )
 
-    -- Tab Bar
-
     local tabBar = Instance.new("Frame")
     tabBar.Name = "TabBar"
     tabBar.Size = UDim2.new(1, -20, 0, 35)
@@ -224,8 +216,6 @@ function Window.Create(Theme, Components)
     tabLayout.SortOrder = Enum.SortOrder.LayoutOrder
     tabLayout.Parent = tabScroll
 
-    -- Content Area
-
     local contentArea = Instance.new("Frame")
     contentArea.Name = "ContentArea"
     contentArea.Size = UDim2.new(1, -20, 1, -95)
@@ -237,8 +227,6 @@ function Window.Create(Theme, Components)
 
     Theme.Register(contentArea, "BackgroundColor3", "surface")
     createCorner(contentArea, 9)
-
-    -- Dynamic Island
 
     local island = Instance.new("Frame")
     island.Name = "DynamicIsland"
@@ -261,8 +249,6 @@ function Window.Create(Theme, Components)
     islandStroke.Parent = island
 
     Theme.Register(islandStroke, "Color", "accent")
-
-    -- Island Status Indicator
 
     local indicator = Instance.new("Frame")
     indicator.Name = "Indicator"
@@ -312,8 +298,6 @@ function Window.Create(Theme, Components)
 
     Theme.Register(islandStatus, "TextColor3", "accent")
 
-    -- Island Indicator Animation
-
     task.spawn(function()
         while not destroyed and gui.Parent do
             if island.Visible then
@@ -345,8 +329,6 @@ function Window.Create(Theme, Components)
             end
         end
     end)
-
-        -- Tab Selection
 
     local function SelectTab(selectedTab)
         if not selectedTab then
@@ -381,7 +363,7 @@ function Window.Create(Theme, Components)
         end
     end
 
-        connect(settingsBtn.MouseButton1Click, function()
+    connect(settingsBtn.MouseButton1Click, function()
         for _, tab in ipairs(self.Tabs) do
             if tab.Name == "Settings" then
                 SelectTab(tab)
@@ -389,7 +371,6 @@ function Window.Create(Theme, Components)
             end
         end
     end)
-
 
     function self:AddTab(name, iconId)
         local btn = Instance.new("TextButton")
@@ -565,15 +546,11 @@ function Window.Create(Theme, Components)
         end
     end)
 
-    -- Close Button
-
     connect(closeBtn.MouseButton1Click, function()
         if gui.Parent then
             gui:Destroy()
         end
     end)
-
-    -- Drag Window
 
     local dragging = false
     local dragInput = nil
