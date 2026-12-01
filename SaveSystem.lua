@@ -3,7 +3,9 @@ local HttpService = game:GetService("HttpService")
 local SaveSystem = {
     Folder = "KuroHub",
     File = "KuroHub/config.json",
-    AutoSave = true
+    AutoSave = true,
+    Bindings = {},
+    Defaults = {}
 }
 
 local GlobalKeys = {
@@ -23,12 +25,45 @@ local function canUseFiles()
     return writefile and readfile and isfile and isfolder and makefolder
 end
 
+local function deepCopy(orig)
+    if type(orig) ~= "table" then return orig end
+    local copy = {}
+    for k, v in pairs(orig) do
+        copy[k] = deepCopy(v)
+    end
+    return copy
+end
+
 local function mergeTable(target, source)
     for k, v in pairs(source) do
         if type(v) == "table" and type(target[k]) == "table" then
             mergeTable(target[k], v)
         elseif target[k] ~= nil then
             target[k] = v
+        end
+    end
+end
+
+function SaveSystem.CaptureDefaults()
+    for _, key in ipairs(GlobalKeys) do
+        if _G[key] ~= nil then
+            SaveSystem.Defaults[key] = deepCopy(_G[key])
+        end
+    end
+end
+
+function SaveSystem.Bind(tbl, key, uiObj)
+    if tbl and key and uiObj then
+        table.insert(SaveSystem.Bindings, { tbl = tbl, key = key, ui = uiObj })
+    end
+    return uiObj
+end
+
+function SaveSystem.SyncUI()
+    for _, item in ipairs(SaveSystem.Bindings) do
+        local val = item.tbl[item.key]
+        if item.ui and item.ui.set and val ~= nil then
+            pcall(item.ui.set, val)
         end
     end
 end
@@ -78,14 +113,23 @@ function SaveSystem.Load(Theme)
                 end
             end
         end
+        SaveSystem.SyncUI()
     end)
     return ok
 end
 
-function SaveSystem.Reset()
+function SaveSystem.Reset(Theme)
     if canUseFiles() and isfile(SaveSystem.File) and delfile then
         pcall(function() delfile(SaveSystem.File) end)
     end
+    for key, defVal in pairs(SaveSystem.Defaults) do
+        if type(defVal) == "table" and type(_G[key]) == "table" then
+            mergeTable(_G[key], deepCopy(defVal))
+        else
+            _G[key] = deepCopy(defVal)
+        end
+    end
+    SaveSystem.SyncUI()
 end
 
 function SaveSystem.StartAutoSave(Theme)
