@@ -68,7 +68,6 @@ local function fetch(fileName)
     return result
 end
 
--- Load modules
 Library.Theme = fetch("Theme.lua")
 Library.Components = fetch("Components.lua")
 Library.Window = fetch("Window.lua")
@@ -77,5 +76,8 @@ Library.Events = fetch("Events.lua")
 Library.Quest = fetch("Quest.lua")
 Library.Status = fetch("Status.lua")
 Library.Material = fetch("Material.lua")
+Library.Npc = fetch("Npc.lua")
+Library.Boss = fetch("Boss.lua")
+Library.SaveSystem = fetch("SaveSystem.lua")
 
 return Library
