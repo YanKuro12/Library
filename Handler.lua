@@ -1,8 +1,41 @@
 local Handler = {}
 
+Handler.ActiveList = {}
+
 local Theme
 local Components
 local SaveSystem
+local listeners = {}
+
+local function notifyListeners()
+    for _, fn in ipairs(listeners) do
+        task.spawn(fn, Handler.ActiveList)
+    end
+end
+
+local function setFeatureActive(label, isActive)
+    local foundIndex = nil
+    for i, name in ipairs(Handler.ActiveList) do
+        if name == label then
+            foundIndex = i
+            break
+        end
+    end
+
+    if isActive and not foundIndex then
+        table.insert(Handler.ActiveList, label)
+        notifyListeners()
+    elseif not isActive and foundIndex then
+        table.remove(Handler.ActiveList, foundIndex)
+        notifyListeners()
+    end
+end
+
+function Handler.OnActiveChanged(fn)
+    if type(fn) == "function" then
+        table.insert(listeners, fn)
+    end
+end
 
 function Handler.Init(themeMod, compMod, saveMod)
     Theme = themeMod
@@ -14,13 +47,21 @@ function Handler.Section(parent, title)
     local sec = Components.CreateSection(parent, Theme, title)
     local api = { Raw = sec }
 
-    function api:Toggle(label, desc, tbl, key, extraFn)
+    function api:Toggle(label, desc, tbl, key, extraFn, noTrack)
         local ui = Components.CreateToggle(sec, Theme, label, desc, tbl[key], function(s)
             tbl[key] = s
+            if not noTrack then
+                setFeatureActive(label, s)
+            end
             if extraFn then
                 extraFn(s)
             end
         end)
+
+        if not noTrack and tbl[key] == true then
+            setFeatureActive(label, true)
+        end
+
         if SaveSystem then
             SaveSystem.Bind(tbl, key, ui)
         end
