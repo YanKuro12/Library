@@ -1,27 +1,90 @@
 local Theme = {}
 
 Theme.List = {
-    KuroDark = {
-    name = "KuroDark",
-    accent = Color3.fromRGB(139, 124, 246),
-    surface = Color3.fromRGB(21, 26, 35),
-    surfaceAlt = Color3.fromRGB(28, 36, 48),
-    bg = Color3.fromRGB(13, 17, 23),
-    border = Color3.fromRGB(42, 52, 66),
-    text = Color3.fromRGB(230, 234, 240),
-    textMuted = Color3.fromRGB(145, 157, 174)
-},
-    Gold = { name="Gold", accent=Color3.fromRGB(218,180,90), surface=Color3.fromRGB(24,24,28), surfaceAlt=Color3.fromRGB(34,34,40), bg=Color3.fromRGB(14,14,17), border=Color3.fromRGB(65,60,45), text=Color3.fromRGB(255,255,255), textMuted=Color3.fromRGB(170,168,160) },
-    Obsidian = { name="Obsidian", accent=Color3.fromRGB(130,200,255), surface=Color3.fromRGB(20,22,28), surfaceAlt=Color3.fromRGB(28,30,38), bg=Color3.fromRGB(10,12,16), border=Color3.fromRGB(45,50,60), text=Color3.fromRGB(235,240,250), textMuted=Color3.fromRGB(150,160,180) },
-    Neon = { name="Neon", accent=Color3.fromRGB(255,80,200), surface=Color3.fromRGB(18,15,25), surfaceAlt=Color3.fromRGB(28,22,38), bg=Color3.fromRGB(8,5,12), border=Color3.fromRGB(200,50,180), text=Color3.fromRGB(255,255,255), textMuted=Color3.fromRGB(200,190,230) },
-    Light = { name="Light", accent=Color3.fromRGB(65,105,225), surface=Color3.fromRGB(245,245,250), surfaceAlt=Color3.fromRGB(230,230,240), bg=Color3.fromRGB(255,255,255), border=Color3.fromRGB(200,200,210), text=Color3.fromRGB(20,20,20), textMuted=Color3.fromRGB(80,80,90) },
-    Aqua = { name="Aqua", accent=Color3.fromRGB(0,255,255), surface=Color3.fromRGB(10,30,40), surfaceAlt=Color3.fromRGB(15,45,60), bg=Color3.fromRGB(5,15,20), border=Color3.fromRGB(0,100,120), text=Color3.fromRGB(240,255,255), textMuted=Color3.fromRGB(140,200,220) },
-    Violet = { name="Violet", accent=Color3.fromRGB(150,50,255), surface=Color3.fromRGB(25,15,35), surfaceAlt=Color3.fromRGB(35,20,50), bg=Color3.fromRGB(12,5,20), border=Color3.fromRGB(80,30,120), text=Color3.fromRGB(245,235,255), textMuted=Color3.fromRGB(180,150,210) }
+    Nocturne = {
+        name = "Nocturne",
+        accent = Color3.fromRGB(130, 140, 248),
+        surface = Color3.fromRGB(22, 25, 34),
+        surfaceAlt = Color3.fromRGB(30, 35, 48),
+        bg = Color3.fromRGB(15, 17, 24),
+        border = Color3.fromRGB(46, 53, 72),
+        text = Color3.fromRGB(232, 236, 244),
+        textMuted = Color3.fromRGB(148, 158, 178)
+    },
+    Aurelia = {
+        name = "Aurelia",
+        accent = Color3.fromRGB(212, 175, 106),
+        surface = Color3.fromRGB(26, 25, 29),
+        surfaceAlt = Color3.fromRGB(36, 34, 40),
+        bg = Color3.fromRGB(18, 17, 20),
+        border = Color3.fromRGB(62, 57, 48),
+        text = Color3.fromRGB(242, 239, 233),
+        textMuted = Color3.fromRGB(168, 162, 152)
+    },
+    Glacier = {
+        name = "Glacier",
+        accent = Color3.fromRGB(115, 175, 230),
+        surface = Color3.fromRGB(21, 26, 33),
+        surfaceAlt = Color3.fromRGB(29, 36, 46),
+        bg = Color3.fromRGB(14, 18, 23),
+        border = Color3.fromRGB(45, 56, 70),
+        text = Color3.fromRGB(232, 240, 248),
+        textMuted = Color3.fromRGB(145, 162, 180)
+    },
+    Amethyst = {
+        name = "Amethyst",
+        accent = Color3.fromRGB(168, 125, 235),
+        surface = Color3.fromRGB(25, 22, 34),
+        surfaceAlt = Color3.fromRGB(35, 30, 48),
+        bg = Color3.fromRGB(17, 15, 24),
+        border = Color3.fromRGB(58, 48, 78),
+        text = Color3.fromRGB(238, 234, 246),
+        textMuted = Color3.fromRGB(160, 150, 180)
+    },
+    Crimson = {
+        name = "Crimson",
+        accent = Color3.fromRGB(220, 95, 110),
+        surface = Color3.fromRGB(28, 22, 25),
+        surfaceAlt = Color3.fromRGB(38, 30, 34),
+        bg = Color3.fromRGB(19, 15, 17),
+        border = Color3.fromRGB(68, 46, 52),
+        text = Color3.fromRGB(244, 235, 237),
+        textMuted = Color3.fromRGB(175, 152, 158)
+    },
+    Emerald = {
+        name = "Emerald",
+        accent = Color3.fromRGB(82, 190, 145),
+        surface = Color3.fromRGB(20, 28, 25),
+        surfaceAlt = Color3.fromRGB(28, 39, 35),
+        bg = Color3.fromRGB(14, 19, 17),
+        border = Color3.fromRGB(42, 66, 56),
+        text = Color3.fromRGB(234, 244, 240),
+        textMuted = Color3.fromRGB(146, 172, 162)
+    },
+    Abyssal = {
+        name = "Abyssal",
+        accent = Color3.fromRGB(80, 195, 205),
+        surface = Color3.fromRGB(19, 27, 31),
+        surfaceAlt = Color3.fromRGB(27, 38, 44),
+        bg = Color3.fromRGB(13, 19, 22),
+        border = Color3.fromRGB(40, 62, 70),
+        text = Color3.fromRGB(232, 243, 245),
+        textMuted = Color3.fromRGB(144, 168, 174)
+    },
+    Alabaster = {
+        name = "Alabaster",
+        accent = Color3.fromRGB(78, 98, 210),
+        surface = Color3.fromRGB(240, 242, 246),
+        surfaceAlt = Color3.fromRGB(228, 232, 238),
+        bg = Color3.fromRGB(248, 249, 252),
+        border = Color3.fromRGB(205, 210, 220),
+        text = Color3.fromRGB(28, 32, 42),
+        textMuted = Color3.fromRGB(100, 108, 124)
+    }
 }
 
-Theme.Current = Theme.List.KuroDark
+Theme.Current = Theme.List.Nocturne
 Theme.Elements = { accent = {}, surface = {}, surfaceAlt = {}, border = {}, text = {}, textMuted = {}, bg = {} }
-
 
 function Theme.Register(instance, prop, themeKey, updateCallback)
     if not instance or not Theme.Elements[themeKey] then
