@@ -3,6 +3,7 @@ local Lighting = game:GetService("Lighting")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 local Workspace = game:GetService("Workspace")
 local RunService = game:GetService("RunService")
+local Stats = game:GetService("Stats")
 
 local LP = Players.LocalPlayer
 
@@ -12,22 +13,26 @@ Status.Data = {
     Level = "Unavailable",
     Beli = "Unavailable",
     Fragments = "Unavailable",
+    Bounty = "Unavailable",
     Race = "Unavailable",
-    Elite = "Elite Progress: Unavailable",
+    RaceTier = "Tier: 0",
+    PullLever = "Pull Lever: ❌",
+    Elite = "Elite Progress: 0",
     Ken = "Unavailable",
     CakePrince = "Unavailable",
     Mirage = "Mirage Island: ❌",
-    Moon = "Unavailable",
+    Kitsune = "Kitsune Island: ❌",
     Prehistoric = "Prehistoric Island: ❌",
+    FrozenDimension = "Frozen Dimension: ❌",
+    FruitSpawned = "Fruit Spawned: ❌",
+    Moon = "Unavailable",
     Spy = "Unavailable",
     Awakened = "Auto Awakened Bosses: OFF",
-    RaceTier = "Tier: Unavailable",
-    PullLever = "Pull Lever: Unavailable",
     Sea = "Unavailable",
     PlayerCount = "Unavailable",
-    ServerAge = "Unavailable",
-    FPS = "Unavailable",
-    Ping = "Unavailable",
+    ServerAge = "00:00:00",
+    FPS = "60",
+    Ping = "0 ms",
     LastUpdate = "Never",
     Automation = {},
     Errors = {}
@@ -55,29 +60,25 @@ local running = false
 local generation = 0
 local cards = {}
 local startTime = os.clock()
+local fpsConnection = nil
+local currentFps = 60
 
 local LOCAL_INTERVAL = 1
-local REMOTE_INTERVAL = 6
+local REMOTE_INTERVAL = 5
 local UI_INTERVAL = 0.5
 
 local function safeCall(callback, ...)
-    local success, result = pcall(callback, ...)
-    if success then
-        return true, result
-    end
-
-    return false, result
+    local ok, res = pcall(callback, ...)
+    return ok, res
 end
 
 local function formatNumber(value)
     local num = tonumber(value)
-
     if not num then
         return "Unavailable"
     end
 
     local absNum = math.abs(num)
-
     if absNum >= 1e12 then
         return string.format("%.2fT", num / 1e12)
     elseif absNum >= 1e9 then
@@ -93,11 +94,9 @@ end
 
 local function formatDuration(seconds)
     seconds = math.max(0, math.floor(seconds))
-
     local hours = math.floor(seconds / 3600)
     local minutes = math.floor((seconds % 3600) / 60)
     local remaining = seconds % 60
-
     return string.format("%02d:%02d:%02d", hours, minutes, remaining)
 end
 
@@ -108,27 +107,30 @@ end
 local function findLocation(locationName, mapModelName)
     local worldOrigin = Workspace:FindFirstChild("_WorldOrigin")
     local locations = worldOrigin and worldOrigin:FindFirstChild("Locations")
-
     if locations and locations:FindFirstChild(locationName) then
         return true
     end
 
     local map = Workspace:FindFirstChild("Map")
-
     if map and mapModelName and map:FindFirstChild(mapModelName) then
         return true
     end
 
     return Workspace:FindFirstChild(locationName) ~= nil
-        or (
-            mapModelName ~= nil
-            and Workspace:FindFirstChild(mapModelName) ~= nil
-        )
+        or (mapModelName ~= nil and Workspace:FindFirstChild(mapModelName) ~= nil)
+end
+
+local function hasSpawnedFruit()
+    for _, obj in ipairs(Workspace:GetChildren()) do
+        if string.find(obj.Name, "Fruit", 1, true) and (obj:IsA("Tool") or obj:IsA("Model")) then
+            return true
+        end
+    end
+    return false
 end
 
 local function getMoonStatus()
     local sky = Lighting:FindFirstChildOfClass("Sky")
-
     if not sky then
         return "Unavailable"
     end
@@ -138,7 +140,6 @@ local function getMoonStatus()
 
     local clock = Lighting.ClockTime
     local secondsLeft = 0
-
     if clock >= 18 then
         secondsLeft = math.floor(((24 - clock) + 5) * 60)
     elseif clock < 5 then
@@ -148,14 +149,25 @@ local function getMoonStatus()
     return phaseText .. " " .. tostring(math.max(0, secondsLeft)) .. " Sec"
 end
 
+local function getPingMs()
+    local ok, ping = pcall(function()
+        local network = Stats:FindFirstChild("Network")
+        local serverStats = network and network:FindFirstChild("ServerStatsItem")
+        local dataPing = serverStats and serverStats:FindFirstChild("Data Ping")
+        if dataPing then
+            return math.floor(dataPing:GetValue())
+        end
+        return math.floor(LP:GetNetworkPing() * 1000)
+    end)
+    return ok and tostring(ping) .. " ms" or "0 ms"
+end
+
 local function getCommF()
     local remotes = ReplicatedStorage:FindFirstChild("Remotes")
     local commF = remotes and remotes:FindFirstChild("CommF_")
-
     if commF and commF:IsA("RemoteFunction") then
         return commF
     end
-
     return nil
 end
 
@@ -164,9 +176,12 @@ local function invokeRemote(commF, ...)
         return false, "Remote unavailable"
     end
 
-    return safeCall(function(...)
-        return commF:InvokeServer(...)
-    end, ...)
+    local packed = { pcall(commF.InvokeServer, commF, ...) }
+    if not packed[1] then
+        return false, packed[2]
+    end
+
+    return true, packed
 end
 
 local function setError(name, message)
@@ -179,7 +194,6 @@ end
 
 local function updateLocalData()
     local data = LP:FindFirstChild("Data")
-
     if data then
         local level = data:FindFirstChild("Level")
         local beli = data:FindFirstChild("Beli")
@@ -189,41 +203,34 @@ local function updateLocalData()
         if level then
             Status.Data.Level = tostring(level.Value)
         end
-
         if beli then
             Status.Data.Beli = "$" .. formatNumber(beli.Value)
         end
-
         if fragments then
             Status.Data.Fragments = formatNumber(fragments.Value)
         end
-
         if race then
             Status.Data.Race = tostring(race.Value)
         end
     end
 
+    local leaderstats = LP:FindFirstChild("leaderstats")
+    local bountyObj = leaderstats and (leaderstats:FindFirstChild("Bounty/Honor") or leaderstats:FindFirstChild("Bounty"))
+    if bountyObj then
+        Status.Data.Bounty = formatNumber(bountyObj.Value)
+    end
+
     Status.Data.Sea = getSea()
-
-    Status.Data.Mirage =
-        "Mirage Island: "
-        .. (findLocation("Mirage Island", "MysticIsland") and "✅" or "❌")
-
-    Status.Data.Prehistoric =
-        "Prehistoric Island: "
-        .. (findLocation("Prehistoric Island", "PrehistoricIsland") and "✅" or "❌")
-
+    Status.Data.Mirage = "Mirage Island: " .. (findLocation("Mirage Island", "MysticIsland") and "✅" or "❌")
+    Status.Data.Kitsune = "Kitsune Island: " .. (findLocation("Kitsune Island", "KitsuneIsland") and "✅" or "❌")
+    Status.Data.Prehistoric = "Prehistoric Island: " .. (findLocation("Prehistoric Island", "PrehistoricIsland") and "✅" or "❌")
+    Status.Data.FrozenDimension = "Frozen Dimension: " .. (findLocation("Frozen Dimension", "FrozenDimension") and "✅" or "❌")
+    Status.Data.FruitSpawned = "Fruit Spawned: " .. (hasSpawnedFruit() and "✅" or "❌")
     Status.Data.Moon = getMoonStatus()
 
     local enemies = Workspace:FindFirstChild("Enemies")
-
-    local doughKing =
-        (enemies and enemies:FindFirstChild("Dough King"))
-        or ReplicatedStorage:FindFirstChild("Dough King")
-
-    local cakePrince =
-        (enemies and enemies:FindFirstChild("Cake Prince"))
-        or ReplicatedStorage:FindFirstChild("Cake Prince")
+    local doughKing = (enemies and enemies:FindFirstChild("Dough King")) or ReplicatedStorage:FindFirstChild("Dough King")
+    local cakePrince = (enemies and enemies:FindFirstChild("Cake Prince")) or ReplicatedStorage:FindFirstChild("Cake Prince")
 
     if doughKing then
         Status.Data.CakePrince = "Dough King Spawned"
@@ -231,10 +238,10 @@ local function updateLocalData()
         Status.Data.CakePrince = "Cake Prince Spawned"
     end
 
-    Status.Data.PlayerCount =
-        tostring(#Players:GetPlayers()) .. " / " .. tostring(Players.MaxPlayers)
-
+    Status.Data.PlayerCount = tostring(#Players:GetPlayers()) .. " / " .. tostring(Players.MaxPlayers)
     Status.Data.ServerAge = formatDuration(os.clock() - startTime)
+    Status.Data.FPS = tostring(math.floor(currentFps))
+    Status.Data.Ping = getPingMs()
 
     Status.Data.Automation = {
         AutoFarm = _G.KuroAutoFarm == true,
@@ -248,54 +255,43 @@ local function updateLocalData()
         AutoAwakened = _G.KuroAutoAwakened == true
     }
 
-    Status.Data.Awakened =
-        "Auto Awakened Bosses: "
-        .. (Status.Data.Automation.AutoAwakened and "ON" or "OFF")
+    Status.Data.Awakened = "Auto Awakened Bosses: " .. (Status.Data.Automation.AutoAwakened and "ON" or "OFF")
 end
 
 local function updateCakePrince(commF)
-    local success, result = invokeRemote(commF, "CakePrinceSpawner")
-
-    if not success then
-        setError("CakePrince", result)
+    local ok, res = invokeRemote(commF, "CakePrinceSpawner")
+    if not ok then
+        setError("CakePrince", res)
         return
     end
 
     clearError("CakePrince")
-
-    if type(result) == "number" then
-        Status.Data.CakePrince =
-            "Killed: " .. tostring(math.max(0, 500 - result)) .. " / 500"
-
-    elseif type(result) == "string" then
-        local left = string.match(result, "%d+")
-
+    local val = res[2]
+    if type(val) == "number" then
+        Status.Data.CakePrince = "Killed: " .. tostring(math.max(0, 500 - val)) .. " / 500"
+    elseif type(val) == "string" then
+        local left = string.match(val, "%d+")
         if left then
-            Status.Data.CakePrince =
-                "Killed: " .. tostring(math.max(0, 500 - tonumber(left))) .. " / 500"
-
-        elseif string.find(string.lower(result), "open", 1, true) then
+            Status.Data.CakePrince = "Killed: " .. tostring(math.max(0, 500 - tonumber(left))) .. " / 500"
+        elseif string.find(string.lower(val), "open", 1, true) then
             Status.Data.CakePrince = "Portal Ready"
         end
     end
 end
 
 local function updateElite(commF)
-    local success, result = invokeRemote(commF, "EliteHunter", "Progress")
-
-    if not success then
-        setError("Elite", result)
+    local ok, res = invokeRemote(commF, "EliteHunter", "Progress")
+    if not ok then
+        setError("Elite", res)
         return
     end
 
     clearError("Elite")
-
-    if type(result) == "number" then
-        Status.Data.Elite = "Elite Progress: " .. tostring(result)
-
-    elseif type(result) == "string" then
-        local count = string.match(result, "%d+")
-
+    local val = res[2]
+    if type(val) == "number" then
+        Status.Data.Elite = "Elite Progress: " .. tostring(val)
+    elseif type(val) == "string" then
+        local count = string.match(val, "%d+")
         if count then
             Status.Data.Elite = "Elite Progress: " .. count
         end
@@ -303,62 +299,67 @@ local function updateElite(commF)
 end
 
 local function updateKen(commF)
-    local kenExp =
-        LP:GetAttribute("KenExp")
-        or LP:GetAttribute("ObservationExp")
-
+    local kenExp = LP:GetAttribute("KenExp") or LP:GetAttribute("ObservationExp")
+    local maxKen = 5000
     local data = LP:FindFirstChild("Data")
 
     if not kenExp and data then
-        local object =
-            data:FindFirstChild("KenExp")
-            or data:FindFirstChild("ObservationExp")
-            or data:FindFirstChild("KenLevel")
-
-        if object then
-            kenExp = object.Value
+        local obj = data:FindFirstChild("KenExp") or data:FindFirstChild("ObservationExp") or data:FindFirstChild("KenLevel")
+        if obj then
+            kenExp = obj.Value
         end
     end
 
     if not kenExp or tonumber(kenExp) == 0 then
-        local success, result = invokeRemote(commF, "KenTalk", "Check")
-
-        if success then
-            if type(result) == "number" and result > 0 then
-                kenExp = result
-            elseif type(result) == "string" then
-                kenExp = string.match(result, "%d+")
+        local ok, res = invokeRemote(commF, "KenTalk", "Check")
+        if ok then
+            if type(res[3]) == "number" and res[3] > 0 then
+                kenExp = res[3]
+                if type(res[4]) == "number" and res[4] > 0 then
+                    maxKen = res[4]
+                end
+            elseif type(res[2]) == "number" and res[2] > 0 then
+                kenExp = res[2]
+            elseif type(res[2]) == "string" then
+                kenExp = string.match(res[2], "%d+")
             end
         end
     end
 
     if kenExp and tonumber(kenExp) then
-        Status.Data.Ken = tostring(kenExp) .. " / 5000"
+        Status.Data.Ken = tostring(math.floor(tonumber(kenExp))) .. " / " .. tostring(maxKen)
     end
 end
 
 local function updateSpy(commF)
-    local success, result = invokeRemote(commF, "InfoLeviathan", "1")
+    if findLocation("Frozen Dimension", "FrozenDimension") then
+        clearError("Spy")
+        Status.Data.Spy = "Frozen Dimension: ✅"
+        return
+    end
 
-    if not success then
-        setError("Spy", result)
+    local ok, res = invokeRemote(commF, "InfoLeviathan", "1")
+    if not ok then
+        setError("Spy", res)
         return
     end
 
     clearError("Spy")
-
-    if type(result) == "number" then
-        Status.Data.Spy =
-            result <= 0
-            and "Ready To Bribe Spy"
-            or ("Cooldown: " .. tostring(math.floor(result)) .. "s")
-
-    elseif type(result) == "string" then
-        local lower = string.lower(result)
-
-        if string.find(lower, "cool", 1, true)
-            or string.find(lower, "wait", 1, true) then
+    local val = res[2]
+    if type(val) == "number" then
+        if val < 0 then
             Status.Data.Spy = "Spy On Cooldown"
+        elseif val == 0 then
+            Status.Data.Spy = "Ready To Bribe Spy"
+        else
+            Status.Data.Spy = "Leviathan Clues Active"
+        end
+    elseif type(val) == "string" then
+        local lower = string.lower(val)
+        if string.find(lower, "cool", 1, true) or string.find(lower, "wait", 1, true) then
+            Status.Data.Spy = "Spy On Cooldown"
+        elseif string.find(lower, "out", 1, true) or string.find(lower, "leviathan", 1, true) then
+            Status.Data.Spy = "Leviathan Clues Active"
         else
             Status.Data.Spy = "Ready To Bribe Spy"
         end
@@ -366,90 +367,76 @@ local function updateSpy(commF)
 end
 
 local function updateLever(commF)
-    local success, result = invokeRemote(commF, "CheckTempleDoor")
-
-    if not success then
-        setError("PullLever", result)
+    local ok, res = invokeRemote(commF, "CheckTempleDoor")
+    if not ok then
+        setError("PullLever", res)
         return
     end
 
     clearError("PullLever")
+    local val = res[2]
+    local isOpen = val == true
+        or val == 1
+        or (type(val) == "string" and (string.find(string.lower(val), "open", 1, true) or string.find(string.lower(val), "true", 1, true)))
 
-    local isOpen =
-        result == true
-        or result == 1
-        or (
-            type(result) == "string"
-            and (
-                string.find(string.lower(result), "open", 1, true)
-                or string.find(string.lower(result), "true", 1, true)
-            )
-        )
-
-    Status.Data.PullLever =
-        "Pull Lever: " .. (isOpen and "✅" or "❌")
+    Status.Data.PullLever = "Pull Lever: " .. (isOpen and "✅" or "❌")
 end
 
 local function updateRaceTier(commF)
-    local success, result = invokeRemote(commF, "UpgradeRace", "Check")
-
-    if not success then
-        setError("RaceTier", result)
+    local ok, res = invokeRemote(commF, "UpgradeRace", "Check")
+    if not ok then
+        setError("RaceTier", res)
         return
     end
 
     clearError("RaceTier")
+    local tier = nil
 
-    if type(result) == "table" then
-        local tier = result.Tier or result[1]
+    if type(res[3]) == "number" and res[3] > 0 then
+        tier = res[3]
+    elseif type(res[2]) == "number" and res[2] > 0 then
+        tier = res[2]
+    elseif type(res[2]) == "table" then
+        tier = res[2].Tier or res[2][1]
+    elseif type(res[2]) == "string" then
+        tier = string.match(res[2], "%d+")
+    end
 
-        if tier then
-            Status.Data.RaceTier = "Tier: " .. tostring(tier)
-        end
-
-    elseif type(result) == "number" then
-        Status.Data.RaceTier = "Tier: " .. tostring(result)
-
-    elseif type(result) == "string" then
-        local tier = string.match(result, "%d+")
-
-        if tier then
-            Status.Data.RaceTier = "Tier: " .. tier
-        end
-    else
-        local fallbackSuccess, fallback = invokeRemote(commF, "Wenlocktoad", "1")
-
-        if fallbackSuccess then
-            if type(fallback) == "number" then
-                Status.Data.RaceTier = "Tier: " .. tostring(fallback)
-            elseif type(fallback) == "string" then
-                local tier = string.match(fallback, "%d+")
-
-                if tier then
-                    Status.Data.RaceTier = "Tier: " .. tier
-                end
+    if not tier then
+        local fbOk, fbRes = invokeRemote(commF, "Wenlocktoad", "1")
+        if fbOk then
+            if type(fbRes[2]) == "number" and fbRes[2] > 0 then
+                tier = fbRes[2]
+            elseif type(fbRes[2]) == "string" then
+                tier = string.match(fbRes[2], "%d+")
             end
         end
+    end
+
+    if tier then
+        Status.Data.RaceTier = "Tier: " .. tostring(tier)
+    else
+        local backpack = LP:FindFirstChild("Backpack")
+        local char = LP.Character
+        local hasV4 = (backpack and backpack:FindFirstChild("Awakening")) or (char and char:FindFirstChild("Awakening"))
+        Status.Data.RaceTier = hasV4 and "Tier: V4 Unlocked" or "Tier: 0"
     end
 end
 
 local function updateRemoteData()
     local commF = getCommF()
-
     if not commF then
         setError("Remote", "CommF_ unavailable")
         return
     end
 
     clearError("Remote")
-
     updateCakePrince(commF)
     updateElite(commF)
     updateKen(commF)
     updateSpy(commF)
     updateLever(commF)
     updateRaceTier(commF)
-
     Status.Data.LastUpdate = os.date("%H:%M:%S")
 end
 
@@ -457,7 +444,6 @@ local function safeSet(card, value)
     if not card then
         return
     end
-
     if type(card) == "table" and type(card.set) == "function" then
         pcall(card.set, tostring(value))
     end
@@ -471,13 +457,9 @@ local function updateUI()
     end
 
     local automationCards = cards.Automation
-
     if type(automationCards) == "table" then
         for name, enabled in pairs(Status.Data.Automation) do
-            safeSet(
-                automationCards[name],
-                name .. ": " .. (enabled and "ON" or "OFF")
-            )
+            safeSet(automationCards[name], name .. ": " .. (enabled and "ON" or "OFF"))
         end
     end
 end
@@ -499,20 +481,23 @@ function Status.Start(newCards)
         if type(newCards) == "table" then
             cards = newCards
         end
-
         return false
     end
 
-    if type(newCards) == "table" then
-        cards = newCards
-    else
-        cards = {}
-    end
-
+    cards = type(newCards) == "table" and newCards or {}
     running = true
     generation += 1
 
     local currentGeneration = generation
+
+    if fpsConnection then
+        fpsConnection:Disconnect()
+    end
+    fpsConnection = RunService.RenderStepped:Connect(function(dt)
+        if dt > 0 then
+            currentFps = currentFps * 0.9 + (1 / dt) * 0.1
+        end
+    end)
 
     task.spawn(function()
         while running and generation == currentGeneration do
@@ -545,6 +530,11 @@ function Status.Stop()
 
     running = false
     generation += 1
+
+    if fpsConnection then
+        fpsConnection:Disconnect()
+        fpsConnection = nil
+    end
 
     return true
 end
