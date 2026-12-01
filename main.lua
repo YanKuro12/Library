@@ -79,5 +79,6 @@ Library.Material = fetch("Material.lua")
 Library.Npc = fetch("Npc.lua")
 Library.Boss = fetch("Boss.lua")
 Library.SaveSystem = fetch("SaveSystem.lua")
+Library.Handler = fetch("Handler.lua")
 
 return Library
