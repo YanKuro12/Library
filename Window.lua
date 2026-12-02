@@ -86,6 +86,8 @@ function Window.Create(Theme, Components)
     main.ClipsDescendants = true
     main.Active = true
     main.Parent = gui
+    self.Main = main
+
 
     Theme.Register(main, "BackgroundColor3", "bg")
     createCorner(main, 12)
