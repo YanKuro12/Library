@@ -1,126 +1,112 @@
 
 local Theme = {}
 
+local function color(r, g, b)
+    return Color3.fromRGB(r, g, b)
+end
+
 Theme.List = {
     Nocturne = {
         name = "Nocturne",
-        accent = Color3.fromRGB(130, 140, 248),
-        surface = Color3.fromRGB(22, 25, 34),
-        surfaceAlt = Color3.fromRGB(30, 35, 48),
-        bg = Color3.fromRGB(15, 17, 24),
-        border = Color3.fromRGB(46, 53, 72),
-        text = Color3.fromRGB(232, 236, 244),
-        textMuted = Color3.fromRGB(148, 158, 178)
+        accent = color(142, 117, 255),
+        surface = color(24, 25, 37),
+        surfaceAlt = color(34, 35, 51),
+        bg = color(13, 14, 23),
+        border = color(57, 57, 82),
+        text = color(245, 244, 255),
+        textMuted = color(151, 151, 177)
+    }
+}
+
+Theme.EventList = {
+    Valentine = {
+        name = "Valentine Edition",
+        theme = {
+            name = "Valentine",
+            accent = color(255, 105, 145),
+            surface = color(43, 25, 37),
+            surfaceAlt = color(63, 34, 51),
+            bg = color(22, 12, 20),
+            border = color(117, 57, 83),
+            text = color(255, 239, 246),
+            textMuted = color(194, 151, 171)
+        },
+        dates = {
+            {month = 2, day = 1},
+            {month = 2, day = 14}
+        }
     },
 
-    Aurelia = {
-        name = "Aurelia",
-        accent = Color3.fromRGB(212, 175, 106),
-        surface = Color3.fromRGB(26, 25, 29),
-        surfaceAlt = Color3.fromRGB(36, 34, 40),
-        bg = Color3.fromRGB(18, 17, 20),
-        border = Color3.fromRGB(62, 57, 48),
-        text = Color3.fromRGB(242, 239, 233),
-        textMuted = Color3.fromRGB(168, 162, 152)
+    Summer = {
+        name = "Summer Edition",
+        theme = {
+            name = "Summer",
+            accent = color(0, 220, 205),
+            surface = color(20, 39, 46),
+            surfaceAlt = color(29, 57, 65),
+            bg = color(9, 21, 29),
+            border = color(49, 112, 119),
+            text = color(235, 255, 252),
+            textMuted = color(143, 190, 190)
+        },
+        dates = {
+            {month = 6, day = 1},
+            {month = 6, day = 7}
+        }
     },
 
-    Glacier = {
-        name = "Glacier",
-        accent = Color3.fromRGB(115, 175, 230),
-        surface = Color3.fromRGB(21, 26, 33),
-        surfaceAlt = Color3.fromRGB(29, 36, 46),
-        bg = Color3.fromRGB(14, 18, 23),
-        border = Color3.fromRGB(45, 56, 70),
-        text = Color3.fromRGB(232, 240, 248),
-        textMuted = Color3.fromRGB(145, 162, 180)
+    Halloween = {
+        name = "Halloween Edition",
+        theme = {
+            name = "Halloween",
+            accent = color(255, 132, 45),
+            surface = color(36, 25, 39),
+            surfaceAlt = color(54, 34, 57),
+            bg = color(15, 11, 20),
+            border = color(111, 65, 116),
+            text = color(255, 241, 228),
+            textMuted = color(184, 155, 175)
+        },
+        dates = {
+            {month = 10, day = 25},
+            {month = 10, day = 31}
+        }
     },
 
-    Amethyst = {
-        name = "Amethyst",
-        accent = Color3.fromRGB(168, 125, 235),
-        surface = Color3.fromRGB(25, 22, 34),
-        surfaceAlt = Color3.fromRGB(35, 30, 48),
-        bg = Color3.fromRGB(17, 15, 24),
-        border = Color3.fromRGB(58, 48, 78),
-        text = Color3.fromRGB(238, 234, 246),
-        textMuted = Color3.fromRGB(160, 150, 180)
+    Christmas = {
+        name = "Christmas Edition",
+        theme = {
+            name = "Christmas",
+            accent = color(220, 190, 112),
+            surface = color(24, 39, 34),
+            surfaceAlt = color(35, 56, 46),
+            bg = color(12, 20, 19),
+            border = color(76, 105, 82),
+            text = color(248, 248, 235),
+            textMuted = color(164, 185, 165)
+        },
+        dates = {
+            {month = 12, day = 15},
+            {month = 12, day = 31}
+        }
     },
 
-    Crimson = {
-        name = "Crimson",
-        accent = Color3.fromRGB(220, 95, 110),
-        surface = Color3.fromRGB(28, 22, 25),
-        surfaceAlt = Color3.fromRGB(38, 30, 34),
-        bg = Color3.fromRGB(19, 15, 17),
-        border = Color3.fromRGB(68, 46, 52),
-        text = Color3.fromRGB(244, 235, 237),
-        textMuted = Color3.fromRGB(175, 152, 158)
-    },
-
-    Emerald = {
-        name = "Emerald",
-        accent = Color3.fromRGB(82, 190, 145),
-        surface = Color3.fromRGB(20, 28, 25),
-        surfaceAlt = Color3.fromRGB(28, 39, 35),
-        bg = Color3.fromRGB(14, 19, 17),
-        border = Color3.fromRGB(42, 66, 56),
-        text = Color3.fromRGB(234, 244, 240),
-        textMuted = Color3.fromRGB(146, 172, 162)
-    },
-
-    Abyssal = {
-        name = "Abyssal",
-        accent = Color3.fromRGB(80, 195, 205),
-        surface = Color3.fromRGB(19, 27, 31),
-        surfaceAlt = Color3.fromRGB(27, 38, 44),
-        bg = Color3.fromRGB(13, 19, 22),
-        border = Color3.fromRGB(40, 62, 70),
-        text = Color3.fromRGB(232, 243, 245),
-        textMuted = Color3.fromRGB(144, 168, 174)
-    },
-
-    Alabaster = {
-        name = "Alabaster",
-        accent = Color3.fromRGB(78, 98, 210),
-        surface = Color3.fromRGB(240, 242, 246),
-        surfaceAlt = Color3.fromRGB(228, 232, 238),
-        bg = Color3.fromRGB(248, 249, 252),
-        border = Color3.fromRGB(205, 210, 220),
-        text = Color3.fromRGB(28, 32, 42),
-        textMuted = Color3.fromRGB(100, 108, 124)
-    },
-
-    Champagne = {
-        name = "Champagne",
-        accent = Color3.fromRGB(198, 169, 117),
-        surface = Color3.fromRGB(31, 32, 37),
-        surfaceAlt = Color3.fromRGB(42, 43, 49),
-        bg = Color3.fromRGB(23, 25, 30),
-        border = Color3.fromRGB(72, 68, 59),
-        text = Color3.fromRGB(237, 233, 224),
-        textMuted = Color3.fromRGB(169, 163, 150)
-    },
-
-    Sage = {
-        name = "Sage",
-        accent = Color3.fromRGB(165, 181, 147),
-        surface = Color3.fromRGB(29, 34, 30),
-        surfaceAlt = Color3.fromRGB(39, 46, 40),
-        bg = Color3.fromRGB(21, 25, 22),
-        border = Color3.fromRGB(65, 76, 65),
-        text = Color3.fromRGB(231, 236, 225),
-        textMuted = Color3.fromRGB(160, 172, 153)
-    },
-
-    ["Lavender Mist"] = {
-        name = "Lavender Mist",
-        accent = Color3.fromRGB(173, 159, 207),
-        surface = Color3.fromRGB(31, 30, 40),
-        surfaceAlt = Color3.fromRGB(42, 40, 53),
-        bg = Color3.fromRGB(23, 22, 31),
-        border = Color3.fromRGB(69, 64, 85),
-        text = Color3.fromRGB(237, 233, 244),
-        textMuted = Color3.fromRGB(171, 163, 190)
+    NewYear = {
+        name = "New Year Edition",
+        theme = {
+            name = "New Year",
+            accent = color(239, 204, 127),
+            surface = color(31, 31, 39),
+            surfaceAlt = color(47, 46, 58),
+            bg = color(13, 13, 19),
+            border = color(105, 91, 68),
+            text = color(255, 249, 235),
+            textMuted = color(176, 169, 151)
+        },
+        dates = {
+            {month = 1, day = 1},
+            {month = 1, day = 1}
+        }
     }
 }
 
@@ -136,9 +122,33 @@ Theme.Elements = {
     bg = {}
 }
 
+local function isDateInRange(date, startDate, endDate)
+    local current = date.month * 100 + date.day
+    local first = startDate.month * 100 + startDate.day
+    local last = endDate.month * 100 + endDate.day
+
+    return current >= first and current <= last
+end
+
+function Theme.GetActiveEvent()
+    local date = os.date("*t")
+
+    for eventName, eventData in pairs(Theme.EventList) do
+        if isDateInRange(date, eventData.dates[1], eventData.dates[2]) then
+            return eventName, eventData
+        end
+    end
+
+    return nil, nil
+end
+
+function Theme.GetEventThemes()
+    return Theme.EventList
+end
+
 function Theme.Register(instance, prop, themeKey, updateCallback)
     if not instance or not Theme.Elements[themeKey] then
-        return
+        return false
     end
 
     table.insert(Theme.Elements[themeKey], {
@@ -146,41 +156,61 @@ function Theme.Register(instance, prop, themeKey, updateCallback)
         prop = prop,
         update = updateCallback
     })
+
+    return true
 end
 
-function Theme.Apply(themeName)
-    local newTheme = Theme.List[themeName]
-
-    if not newTheme then
+function Theme.ApplyThemeData(themeData)
+    if type(themeData) ~= "table" then
         return false
     end
 
-    Theme.Current = newTheme
+    Theme.Current = themeData
 
-    for key, list in pairs(Theme.Elements) do
-        for i = #list, 1, -1 do
-            local entry = list[i]
-            local instance = entry.instance
+    for key, elements in pairs(Theme.Elements) do
+        local value = themeData[key]
 
-            if not instance or not instance.Parent then
-                table.remove(list, i)
-            else
-                local success, err = pcall(function()
-                    if entry.update then
-                        entry.update(newTheme[key], newTheme)
-                    else
-                        instance[entry.prop] = newTheme[key]
-                    end
-                end)
+        if value then
+            for i = #elements, 1, -1 do
+                local entry = elements[i]
+                local instance = entry.instance
 
-                if not success then
-                    warn("[KuroTheme] Failed to update element:", err)
+                if not instance or not instance.Parent then
+                    table.remove(elements, i)
+                else
+                    pcall(function()
+                        if entry.update then
+                            entry.update(value, themeData)
+                        else
+                            instance[entry.prop] = value
+                        end
+                    end)
                 end
             end
         end
     end
 
     return true
+end
+
+function Theme.Apply(themeName)
+    local themeData = Theme.List[themeName]
+
+    if not themeData then
+        return false
+    end
+
+    return Theme.ApplyThemeData(themeData)
+end
+
+function Theme.ApplyActiveEvent()
+    local eventName, eventData = Theme.GetActiveEvent()
+
+    if not eventData then
+        return false
+    end
+
+    return Theme.ApplyThemeData(eventData.theme)
 end
 
 return Theme
