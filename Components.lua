@@ -748,8 +748,17 @@ function Components.CreateTextbox(parent, Theme, titleText, descText, placeholde
     return box
 end
 
-function Components.CreateThemeCard(parent, Theme, themeName, currentThemeName, applyFunc)
-    local themeData = Theme.List[themeName]
+function Components.CreateThemeCard(parent, Theme, themeName, currentThemeName, applyFunc, themeType)
+    themeType = themeType or "regular"
+
+    local themeData
+
+    if themeType == "event" then
+        themeData = Theme.EventList and Theme.EventList[themeName]
+    else
+        themeData = Theme.List and Theme.List[themeName]
+    end
+
     if not themeData then
         warn("[KuroComponents] Unknown theme:", themeName)
         return nil
@@ -758,7 +767,7 @@ function Components.CreateThemeCard(parent, Theme, themeName, currentThemeName, 
     local isActive = themeName == currentThemeName
 
     local btn = Instance.new("TextButton")
-    btn.Name = "Theme_" .. themeName
+    btn.Name = (themeType == "event" and "EventTheme_" or "Theme_") .. themeName
     btn.Size = UDim2.fromOffset(90, 78)
     btn.BackgroundColor3 = themeData.surfaceAlt
     btn.BorderSizePixel = 0
@@ -838,6 +847,7 @@ function Components.CreateThemeCard(parent, Theme, themeName, currentThemeName, 
     btn.MouseButton1Click:Connect(function()
         if applyFunc then
             local success, err = pcall(applyFunc, themeName)
+
             if not success then
                 warn("[KuroComponents] Theme apply failed:", err)
                 return
