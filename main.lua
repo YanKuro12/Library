@@ -5,7 +5,6 @@ local BASE_URL = "https://raw.githubusercontent.com/YanKuro12/Library/main/"
 local function fetch(fileName)
     local url = BASE_URL .. fileName
 
-    -- Download source
     local success, source = pcall(function()
         return game:HttpGet(url)
     end)
@@ -25,7 +24,6 @@ local function fetch(fileName)
         )
     end
 
-    -- Compile source
     local compileSuccess, chunk = pcall(function()
         return loadstring(source)
     end)
@@ -46,7 +44,6 @@ local function fetch(fileName)
         )
     end
 
-    -- Execute module
     local executeSuccess, result = pcall(chunk)
 
     if not executeSuccess then
@@ -76,6 +73,7 @@ Library.Events = fetch("Events.lua")
 Library.Quest = fetch("Quest.lua")
 Library.Status = fetch("Status.lua")
 Library.Material = fetch("Material.lua")
+Library.Recipes = fetch("Recipes.lua")
 Library.Npc = fetch("Npc.lua")
 Library.Boss = fetch("Boss.lua")
 Library.SaveSystem = fetch("SaveSystem.lua")
