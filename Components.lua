@@ -1036,9 +1036,9 @@ function Components.CreateButton(parent, Theme, titleText, descText, actionText,
     actionBtn.BackgroundTransparency = 0.85
     actionBtn.BorderSizePixel = 0
     actionBtn.Text = tostring(actionText or "Buy")
-    actionBtn.TextColor3 = Theme.Current.accent
-    actionBtn.Font = Enum.Font.GothamBold
-    actionBtn.TextSize = 10
+        actionBtn.TextColor3 = Theme.Current.text
+    actionBtn.Font = Enum.Font.GothamSemibold
+    actionBtn.TextSize = 11
     actionBtn.AutoButtonColor = false
     actionBtn.Parent = row
 
@@ -1046,7 +1046,7 @@ function Components.CreateButton(parent, Theme, titleText, descText, actionText,
     local stroke = createStroke(actionBtn, Theme, 0.35)
     stroke.Color = Theme.Current.accent
     Theme.Register(actionBtn, "BackgroundColor3", "accent")
-    Theme.Register(actionBtn, "TextColor3", "accent")
+    Theme.Register(actionBtn, "TextColor3", "text")
     Theme.Register(stroke, "Color", "accent")
 
     actionBtn.MouseEnter:Connect(function()
