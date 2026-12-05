@@ -5,6 +5,16 @@ local Components = {}
 local ActiveTweens = setmetatable({}, { __mode = "k" })
 local activeThemeCard = nil
 
+_G.KuroActiveScripts = _G.KuroActiveScripts or {}
+local ActiveListeners = {}
+
+function Components.NotifyActiveChanged()
+    for _, listener in ipairs(ActiveListeners) do
+        task.spawn(listener)
+    end
+end
+
+
 local function tween(obj, duration, properties, style)
     if not obj or not obj.Parent then
         return nil
