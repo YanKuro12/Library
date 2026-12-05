@@ -337,7 +337,6 @@ function Components.CreateStatCard(parent, Theme, titleText)
     }
 end
 
--- Compact Single-Row Toggle with (?) Info
 function Components.CreateToggle(parent, Theme, titleText, descText, initial, callback)
     local inSection = parent and parent.Name == "SectionBox"
     addDividerIfNeeded(parent, Theme)
@@ -441,7 +440,6 @@ function Components.CreateToggle(parent, Theme, titleText, descText, initial, ca
     }
 end
 
--- Compact Single-Row Dropdown
 function Components.CreateDropdown(parent, Theme, titleText, descText, options, initial, callback)
     local inSection = parent and parent.Name == "SectionBox"
     addDividerIfNeeded(parent, Theme)
@@ -1035,17 +1033,29 @@ function Components.CreateButton(parent, Theme, titleText, descText, actionText,
     actionBtn.Position = UDim2.new(1, -10, 0.5, 0)
     actionBtn.Size = UDim2.fromOffset(68, 22)
     actionBtn.BackgroundColor3 = Theme.Current.accent
+    actionBtn.BackgroundTransparency = 0.85
     actionBtn.BorderSizePixel = 0
     actionBtn.Text = tostring(actionText or "Buy")
-    actionBtn.TextColor3 = Theme.Current.bg
+    actionBtn.TextColor3 = Theme.Current.accent
     actionBtn.Font = Enum.Font.GothamBold
     actionBtn.TextSize = 10
     actionBtn.AutoButtonColor = false
     actionBtn.Parent = row
 
     createCorner(actionBtn, 6)
+    local stroke = createStroke(actionBtn, Theme, 0.35)
+    stroke.Color = Theme.Current.accent
     Theme.Register(actionBtn, "BackgroundColor3", "accent")
-    Theme.Register(actionBtn, "TextColor3", "bg")
+    Theme.Register(actionBtn, "TextColor3", "accent")
+    Theme.Register(stroke, "Color", "accent")
+
+    actionBtn.MouseEnter:Connect(function()
+        tween(actionBtn, 0.15, { BackgroundTransparency = 0.7 })
+    end)
+
+    actionBtn.MouseLeave:Connect(function()
+        tween(actionBtn, 0.15, { BackgroundTransparency = 0.85 })
+    end)
 
     local busy = false
     actionBtn.MouseButton1Click:Connect(function()
@@ -1054,9 +1064,9 @@ function Components.CreateButton(parent, Theme, titleText, descText, actionText,
         end
         busy = true
 
-        tween(actionBtn, 0.1, { Size = UDim2.fromOffset(62, 20) })
+        tween(actionBtn, 0.1, { Size = UDim2.fromOffset(62, 20), BackgroundTransparency = 0.6 })
         task.delay(0.1, function()
-            tween(actionBtn, 0.12, { Size = UDim2.fromOffset(68, 22) })
+            tween(actionBtn, 0.12, { Size = UDim2.fromOffset(68, 22), BackgroundTransparency = 0.85 })
         end)
 
         if callback then
@@ -1070,6 +1080,5 @@ function Components.CreateButton(parent, Theme, titleText, descText, actionText,
 
     return actionBtn
 end
-
 
 return Components
