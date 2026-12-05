@@ -159,7 +159,6 @@ local function attachInfoTooltip(row, titleLabel, Theme, descText)
     end)
 end
 
--- Two-Column Container
 function Components.CreateColumns(parent)
     local container = Instance.new("Frame")
     container.Name = "ColumnsContainer"
@@ -200,7 +199,6 @@ function Components.CreateColumns(parent)
     return left, right
 end
 
--- Section Group (Header di atas + Box menyatu dengan divider)
 function Components.CreateSection(parent, Theme, titleText)
     local wrapper = Instance.new("Frame")
     wrapper.Name = "Section_" .. tostring(titleText)
@@ -408,7 +406,20 @@ function Components.CreateToggle(parent, Theme, titleText, descText, initial, ca
         end
     )
 
-    local function setState(newState)
+    local setState
+
+    local function syncActive(isActive)
+        if isActive then
+            _G.KuroActiveScripts[titleText] = function()
+                setState(false)
+            end
+        else
+            _G.KuroActiveScripts[titleText] = nil
+        end
+        Components.NotifyActiveChanged()
+    end
+
+    setState = function(newState)
         state = newState == true
 
         tween(knob, 0.2, {
@@ -426,6 +437,12 @@ function Components.CreateToggle(parent, Theme, titleText, descText, initial, ca
         if callback then
             callback(state)
         end
+
+        syncActive(state)
+    end
+
+    if state then
+        syncActive(true)
     end
 
     toggle.MouseButton1Click:Connect(function()
@@ -438,6 +455,108 @@ function Components.CreateToggle(parent, Theme, titleText, descText, initial, ca
         end,
         set = setState
     }
+end
+
+function Components.CreateActiveList(parent, Theme)
+    local container = Instance.new("Frame")
+    container.Name = "KuroActiveList"
+    container.Size = UDim2.new(1, 0, 0, 44)
+    container.AutomaticSize = Enum.AutomaticSize.Y
+    container.BackgroundColor3 = Theme.Current.surfaceAlt
+    container.BorderSizePixel = 0
+    container.Parent = parent
+
+    Theme.Register(container, "BackgroundColor3", "surfaceAlt")
+    createCorner(container, 9)
+    createStroke(container, Theme, 0.55)
+
+    local pad = Instance.new("UIPadding")
+    pad.PaddingTop = UDim.new(0, 10)
+    pad.PaddingBottom = UDim.new(0, 10)
+    pad.PaddingLeft = UDim.new(0, 10)
+    pad.PaddingRight = UDim.new(0, 10)
+    pad.Parent = container
+
+    local emptyLabel = createLabel(
+        container,
+        Theme,
+        "Tidak ada script aktif",
+        UDim2.new(1, 0, 0, 24),
+        UDim2.new(),
+        Theme.Current.textMuted,
+        11,
+        Enum.Font.Gotham
+    )
+    emptyLabel.TextXAlignment = Enum.TextXAlignment.Center
+    Theme.Register(emptyLabel, "TextColor3", "textMuted")
+
+    local chipsHolder = Instance.new("Frame")
+    chipsHolder.Name = "ChipsHolder"
+    chipsHolder.Size = UDim2.new(1, 0, 0, 0)
+    chipsHolder.AutomaticSize = Enum.AutomaticSize.Y
+    chipsHolder.BackgroundTransparency = 1
+    chipsHolder.Visible = false
+    chipsHolder.Parent = container
+
+    local flow = Instance.new("UIListLayout")
+    flow.FillDirection = Enum.FillDirection.Horizontal
+    flow.Wraps = true
+    flow.Padding = UDim.new(0, 6)
+    flow.SortOrder = Enum.SortOrder.Name
+    flow.Parent = chipsHolder
+
+    local function rebuild()
+        if not container.Parent then
+            return
+        end
+
+        for _, child in ipairs(chipsHolder:GetChildren()) do
+            if child:IsA("TextButton") then
+                child:Destroy()
+            end
+        end
+
+        local count = 0
+        for name, disableFn in pairs(_G.KuroActiveScripts) do
+            count += 1
+            local chip = Instance.new("TextButton")
+            chip.Name = name
+            chip.Size = UDim2.fromOffset(0, 22)
+            chip.AutomaticSize = Enum.AutomaticSize.X
+            chip.BackgroundColor3 = Theme.Current.accent
+            chip.BackgroundTransparency = 0.85
+            chip.BorderSizePixel = 0
+            chip.Text = name .. "  ×"
+            chip.TextColor3 = Theme.Current.text
+            chip.Font = Enum.Font.GothamSemibold
+            chip.TextSize = 10
+            chip.AutoButtonColor = false
+            chip.Parent = chipsHolder
+
+            createCorner(chip, 6)
+            local stroke = createStroke(chip, Theme, 0.35)
+            stroke.Color = Theme.Current.accent
+
+            local cPad = Instance.new("UIPadding")
+            cPad.PaddingLeft = UDim.new(0, 8)
+            cPad.PaddingRight = UDim.new(0, 8)
+            cPad.Parent = chip
+
+            chip.MouseButton1Click:Connect(function()
+                if disableFn then
+                    disableFn()
+                end
+            end)
+        end
+
+        emptyLabel.Visible = count == 0
+        chipsHolder.Visible = count > 0
+    end
+
+    table.insert(ActiveListeners, rebuild)
+    rebuild()
+
+    return container
 end
 
 function Components.CreateDropdown(parent, Theme, titleText, descText, options, initial, callback)
