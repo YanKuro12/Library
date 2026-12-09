@@ -1127,25 +1127,29 @@ function Components.CreateButton(parent, Theme, titleText, descText, actionText,
     local inSection = parent and parent.Name == "SectionBox"
     addDividerIfNeeded(parent, Theme)
 
-    local row = Instance.new("Frame")
+    local row = Instance.new("TextButton")
     row.Name = "KuroButtonRow"
     row.Size = UDim2.new(1, 0, 0, 38)
-    row.BackgroundColor3 = Theme.Current.surfaceAlt
+    row.BackgroundColor3 = inSection and Theme.Current.accent or Theme.Current.surfaceAlt
     row.BackgroundTransparency = inSection and 1 or 0
     row.BorderSizePixel = 0
+    row.Text = ""
+    row.AutoButtonColor = false
     row.Parent = parent
 
     if not inSection then
         Theme.Register(row, "BackgroundColor3", "surfaceAlt")
         createCorner(row, 9)
         createStroke(row, Theme, 0.55)
+    else
+        Theme.Register(row, "BackgroundColor3", "accent")
     end
 
     local title = createLabel(
         row,
         Theme,
         titleText,
-        UDim2.new(1, -105, 0, 38),
+        UDim2.new(1, -85, 0, 38),
         UDim2.fromOffset(12, 0),
         Theme.Current.text,
         11,
@@ -1156,46 +1160,42 @@ function Components.CreateButton(parent, Theme, titleText, descText, actionText,
 
     attachInfoTooltip(row, title, Theme, descText)
 
-    local actionBtn = Instance.new("TextButton")
-    actionBtn.Name = "ActionPill"
-    actionBtn.AnchorPoint = Vector2.new(1, 0.5)
-    actionBtn.Position = UDim2.new(1, -10, 0.5, 0)
-    actionBtn.Size = UDim2.fromOffset(68, 22)
-    actionBtn.BackgroundColor3 = Theme.Current.accent
-    actionBtn.BackgroundTransparency = 0.85
-    actionBtn.BorderSizePixel = 0
-    actionBtn.Text = tostring(actionText or "Buy")
-        actionBtn.TextColor3 = Theme.Current.text
-    actionBtn.Font = Enum.Font.GothamSemibold
-    actionBtn.TextSize = 11
-    actionBtn.AutoButtonColor = false
-    actionBtn.Parent = row
+    local hint = createLabel(
+        row,
+        Theme,
+        tostring(actionText or "›"),
+        UDim2.fromOffset(65, 38),
+        UDim2.new(1, -77, 0, 0),
+        Theme.Current.accent,
+        11,
+        Enum.Font.GothamMedium
+    )
+    hint.TextXAlignment = Enum.TextXAlignment.Right
+    hint.TextTransparency = 0.25
+    Theme.Register(hint, "TextColor3", "accent")
 
-    createCorner(actionBtn, 6)
-    local stroke = createStroke(actionBtn, Theme, 0.35)
-    stroke.Color = Theme.Current.accent
-    Theme.Register(actionBtn, "BackgroundColor3", "accent")
-    Theme.Register(actionBtn, "TextColor3", "text")
-    Theme.Register(stroke, "Color", "accent")
-
-    actionBtn.MouseEnter:Connect(function()
-        tween(actionBtn, 0.15, { BackgroundTransparency = 0.7 })
+    row.MouseEnter:Connect(function()
+        tween(row, 0.15, { BackgroundTransparency = inSection and 0.92 or 0.15 })
+        tween(hint, 0.15, { TextTransparency = 0 })
     end)
 
-    actionBtn.MouseLeave:Connect(function()
-        tween(actionBtn, 0.15, { BackgroundTransparency = 0.85 })
+    row.MouseLeave:Connect(function()
+        tween(row, 0.15, { BackgroundTransparency = inSection and 1 or 0 })
+        tween(hint, 0.15, { TextTransparency = 0.25 })
     end)
 
     local busy = false
-    actionBtn.MouseButton1Click:Connect(function()
+    row.MouseButton1Click:Connect(function()
         if busy then
             return
         end
         busy = true
 
-        tween(actionBtn, 0.1, { Size = UDim2.fromOffset(62, 20), BackgroundTransparency = 0.6 })
+        tween(row, 0.08, { BackgroundTransparency = inSection and 0.84 or 0.3 })
+        tween(title, 0.08, { Position = UDim2.fromOffset(15, 0) })
         task.delay(0.1, function()
-            tween(actionBtn, 0.12, { Size = UDim2.fromOffset(68, 22), BackgroundTransparency = 0.85 })
+            tween(row, 0.14, { BackgroundTransparency = inSection and 0.92 or 0 })
+            tween(title, 0.14, { Position = UDim2.fromOffset(12, 0) })
         end)
 
         if callback then
@@ -1207,7 +1207,7 @@ function Components.CreateButton(parent, Theme, titleText, descText, actionText,
         end)
     end)
 
-    return actionBtn
+    return row
 end
 
 return Components
