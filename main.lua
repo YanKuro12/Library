@@ -10,73 +10,42 @@ local function fetch(fileName)
     end)
 
     if not success then
-        error(
-            "[KuroHub] Gagal mengunduh " ..
-            fileName .. ": " .. tostring(source),
-            2
-        )
+        error("[KuroHub] Gagal mengunduh " .. fileName .. ": " .. tostring(source), 2)
     end
 
     if type(source) ~= "string" or source == "" then
-        error(
-            "[KuroHub] Source kosong atau tidak valid: " .. fileName,
-            2
-        )
+        error("[KuroHub] Source kosong atau tidak valid: " .. fileName, 2)
     end
 
     local compileSuccess, chunk = pcall(function()
         return loadstring(source)
     end)
 
-    if not compileSuccess then
-        error(
-            "[KuroHub] Gagal compile " ..
-            fileName .. ": " .. tostring(chunk),
-            2
-        )
-    end
-
-    if type(chunk) ~= "function" then
-        error(
-            "[KuroHub] Source tidak menghasilkan function: " ..
-            fileName,
-            2
-        )
+    if not compileSuccess or type(chunk) ~= "function" then
+        error("[KuroHub] Gagal compile " .. fileName .. ": " .. tostring(chunk), 2)
     end
 
     local executeSuccess, result = pcall(chunk)
 
     if not executeSuccess then
-        error(
-            "[KuroHub] Gagal menjalankan " ..
-            fileName .. ": " .. tostring(result),
-            2
-        )
+        error("[KuroHub] Gagal menjalankan " .. fileName .. ": " .. tostring(result), 2)
     end
 
     if type(result) ~= "table" then
-        error(
-            "[KuroHub] Module harus mengembalikan table: " ..
-            fileName,
-            2
-        )
+        error("[KuroHub] Module harus mengembalikan table: " .. fileName, 2)
     end
 
     return result
 end
 
-Library.Theme = fetch("Theme.lua")
-Library.Components = fetch("Components.lua")
-Library.Window = fetch("Window.lua")
-Library.Webhook = fetch("Webhook.lua")
-Library.Events = fetch("Events.lua")
-Library.Quest = fetch("Quest.lua")
-Library.Status = fetch("Status.lua")
-Library.Material = fetch("Material.lua")
-Library.Recipes = fetch("Recipes.lua")
-Library.Npc = fetch("Npc.lua")
-Library.Boss = fetch("Boss.lua")
-Library.SaveSystem = fetch("SaveSystem.lua")
-Library.Handler = fetch("Handler.lua")
+local modules = {
+    "Theme", "Components", "Window", "Webhook",
+    "Events", "Quest", "Status", "Material",
+    "Recipes", "Npc", "Boss", "SaveSystem", "Handler"
+}
+
+for _, name in ipairs(modules) do
+    Library[name] = fetch(name .. ".lua")
+end
 
 return Library
