@@ -9,16 +9,10 @@ local SaveSystem = {
 }
 
 local GlobalKeys = {
-    "KuroWebhook", "KuroWebhookConfig", "KuroFarm", "KuroBoss",
-    "KuroPriority", "KuroMisc", "KuroQuests", "KuroItems",
-    "KuroRaid", "KuroDungeon", "KuroSea", "KuroPH",
-    "KuroEvents", "KuroRace", "KuroFruit", "KuroPvp",
-    "KuroSelectWeapon", "KuroAutoEquip", "KuroBasicAttack",
-    "KuroUseSkills", "KuroDistX", "KuroDistY", "KuroDistZ",
-    "KuroAutoBuso", "KuroAutoKen", "KuroAutoRaceV3",
-    "KuroAutoRaceV4", "KuroBringMob", "KuroTweenSpeed",
-    "KuroHold", "KuroSelectedIslandEvent", "KuroAutoIslandEvent",
-    "KuroAntiAFK"
+    "KuroSettings", "KuroWebhook", "KuroWebhookConfig",
+    "KuroFarm", "KuroBoss", "KuroPriority", "KuroMisc",
+    "KuroQuests", "KuroItems", "KuroRaid", "KuroDungeon",
+    "KuroSea", "KuroEvents", "KuroRace", "KuroFruit", "KuroPvp"
 }
 
 local function canUseFiles()
@@ -35,6 +29,15 @@ local function deepCopy(orig)
 end
 
 local function mergeTable(target, source)
+    local isArray = #source > 0 or next(source) == nil
+    if isArray and #target == 0 then
+        table.clear(target)
+        for i, v in ipairs(source) do
+            target[i] = deepCopy(v)
+        end
+        return
+    end
+
     for k, v in pairs(source) do
         if type(v) == "table" and type(target[k]) == "table" then
             mergeTable(target[k], v)
@@ -62,8 +65,11 @@ end
 function SaveSystem.SyncUI()
     for _, item in ipairs(SaveSystem.Bindings) do
         local val = item.tbl[item.key]
-        if item.ui and item.ui.set and val ~= nil then
-            pcall(item.ui.set, val)
+        if item.ui and val ~= nil then
+            local setter = item.ui.Set or item.ui.set
+            if setter then
+                pcall(setter, item.ui, val)
+            end
         end
     end
 end
