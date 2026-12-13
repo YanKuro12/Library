@@ -1,4 +1,5 @@
 local TweenService = game:GetService("TweenService")
+local CoreGui = game:GetService("CoreGui")
 
 local Theme = {}
 
@@ -6,7 +7,7 @@ local function color(r, g, b)
     return Color3.fromRGB(r, g, b)
 end
 
-local function createTheme(name, accent, surface, surfaceAlt, bg, border, text, textMuted)
+local function createTheme(name, accent, surface, surfaceAlt, bg, border, text, textMuted, effect)
     return {
         name = name,
         accent = accent,
@@ -15,44 +16,64 @@ local function createTheme(name, accent, surface, surfaceAlt, bg, border, text, 
         bg = bg,
         border = border,
         text = text,
-        textMuted = textMuted
+        textMuted = textMuted,
+        effect = effect or "None"
     }
 end
 
 Theme.List = {
-    Midnight = createTheme("Midnight", color(130, 160, 255), color(22, 24, 34), color(32, 35, 48), color(12, 13, 20), color(48, 52, 72), color(240, 242, 250), color(150, 158, 180)),
-    Obsidian = createTheme("Obsidian", color(160, 170, 190), color(26, 27, 30), color(36, 38, 42), color(14, 15, 18), color(56, 58, 64), color(240, 240, 245), color(150, 150, 158)),
-    Ember    = createTheme("Ember", color(230, 160, 100), color(30, 24, 22), color(42, 34, 30), color(16, 13, 12), color(70, 52, 42), color(250, 240, 235), color(180, 160, 150)),
-    Forest   = createTheme("Forest", color(130, 200, 150), color(22, 30, 26), color(30, 42, 36), color(12, 18, 15), color(50, 70, 56), color(240, 250, 242), color(150, 180, 160)),
-    Crimson  = createTheme("Crimson", color(220, 100, 120), color(30, 22, 26), color(44, 30, 36), color(16, 12, 14), color(80, 50, 60), color(250, 240, 245), color(180, 150, 160)),
-    Ocean    = createTheme("Ocean", color(100, 190, 220), color(20, 28, 36), color(28, 40, 50), color(10, 16, 22), color(48, 70, 88), color(235, 245, 250), color(140, 170, 190)),
-    Lavender = createTheme("Lavender", color(180, 160, 230), color(28, 26, 36), color(38, 36, 50), color(14, 13, 20), color(60, 56, 80), color(245, 242, 252), color(170, 160, 190))
+    Midnight = createTheme("Midnight", color(130, 160, 255), color(22, 24, 34), color(32, 35, 48), color(12, 13, 20), color(48, 52, 72), color(240, 242, 250), color(150, 158, 180), "Stars"),
+    Obsidian = createTheme("Obsidian", color(160, 170, 190), color(26, 27, 30), color(36, 38, 42), color(14, 15, 18), color(56, 58, 64), color(240, 240, 245), color(150, 150, 158), "Ash"),
+    Ember    = createTheme("Ember", color(230, 160, 100), color(30, 24, 22), color(42, 34, 30), color(16, 13, 12), color(70, 52, 42), color(250, 240, 235), color(180, 160, 150), "Embers"),
+    Forest   = createTheme("Forest", color(130, 200, 150), color(22, 30, 26), color(30, 42, 36), color(12, 18, 15), color(50, 70, 56), color(240, 250, 242), color(150, 180, 160), "Leaves"),
+    Crimson  = createTheme("Crimson", color(220, 100, 120), color(30, 22, 26), color(44, 30, 36), color(16, 12, 14), color(80, 50, 60), color(250, 240, 245), color(180, 150, 160), "Blood"),
+    Ocean    = createTheme("Ocean", color(100, 190, 220), color(20, 28, 36), color(28, 40, 50), color(10, 16, 22), color(48, 70, 88), color(235, 245, 250), color(140, 170, 190), "Bubbles"),
+    Lavender = createTheme("Lavender", color(180, 160, 230), color(28, 26, 36), color(38, 36, 50), color(14, 13, 20), color(60, 56, 80), color(245, 242, 252), color(170, 160, 190), "Butterflies"),
+    
+    Valentine = createTheme("Valentine", color(240, 140, 160), color(32, 22, 28), color(48, 32, 40), color(18, 12, 16), color(80, 50, 60), color(255, 240, 245), color(190, 160, 170), "Valentine"),
+    Summer    = createTheme("Summer", color(100, 220, 200), color(18, 34, 36), color(26, 48, 52), color(10, 20, 22), color(50, 90, 90), color(235, 255, 250), color(140, 180, 180), "Summer"),
+    Halloween = createTheme("Halloween", color(240, 150, 80), color(32, 24, 32), color(48, 36, 48), color(16, 12, 18), color(80, 60, 90), color(255, 245, 235), color(180, 160, 170), "Halloween"),
+    Christmas = createTheme("Christmas", color(200, 80, 80), color(24, 32, 28), color(36, 48, 42), color(12, 18, 16), color(60, 80, 70), color(245, 250, 245), color(160, 180, 170), "Christmas"),
+    NewYear   = createTheme("NewYear", color(240, 200, 120), color(30, 30, 40), color(46, 46, 58), color(12, 12, 18), color(100, 90, 70), color(255, 250, 240), color(180, 170, 150), "NewYear"),
+    Anniversary = createTheme("Anniversary", color(240, 200, 130), color(30, 30, 36), color(46, 46, 52), color(12, 12, 14), color(110, 90, 60), color(255, 250, 240), color(180, 170, 150), "Anniversary")
 }
 
 Theme.EventList = {
     Valentine = {
         name = "Valentine Edition",
-        theme = createTheme("Valentine", color(240, 140, 160), color(32, 22, 28), color(48, 32, 40), color(18, 12, 16), color(80, 50, 60), color(255, 240, 245), color(190, 160, 170)),
-        effect = "Hearts",
+        theme = Theme.List.Valentine,
+        effect = "Valentine",
         dates = { {month = 2, day = 1}, {month = 2, day = 14} }
     },
     Summer = {
         name = "Summer Edition",
-        theme = createTheme("Summer", color(100, 220, 200), color(18, 34, 36), color(26, 48, 52), color(10, 20, 22), color(50, 90, 90), color(235, 255, 250), color(140, 180, 180)),
-        effect = "Bubbles",
+        theme = Theme.List.Summer,
+        effect = "Summer",
         dates = { {month = 6, day = 1}, {month = 6, day = 7} }
     },
     Halloween = {
         name = "Halloween Edition",
-        theme = createTheme("Halloween", color(240, 150, 80), color(32, 24, 32), color(48, 36, 48), color(16, 12, 18), color(80, 60, 90), color(255, 245, 235), color(180, 160, 170)),
-        effect = "Embers",
+        theme = Theme.List.Halloween,
+        effect = "Halloween",
         dates = { {month = 10, day = 25}, {month = 10, day = 31} }
     },
     Christmas = {
         name = "Christmas Edition",
-        theme = createTheme("Christmas", color(200, 80, 80), color(24, 32, 28), color(36, 48, 42), color(12, 18, 16), color(60, 80, 70), color(245, 250, 245), color(160, 180, 170)),
-        effect = "Snow",
+        theme = Theme.List.Christmas,
+        effect = "Christmas",
         dates = { {month = 12, day = 15}, {month = 12, day = 31} }
+    },
+    NewYear = {
+        name = "New Year Edition",
+        theme = Theme.List.NewYear,
+        effect = "NewYear",
+        dates = { {month = 1, day = 1}, {month = 1, day = 7} }
+    },
+    Anniversary = {
+        name = "KuroHub Anniversary",
+        theme = Theme.List.Anniversary,
+        effect = "Anniversary",
+        dates = { {month = 8, day = 1}, {month = 8, day = 7} }
     }
 }
 
@@ -67,7 +88,8 @@ Theme.Synonyms = {
     ["Cinta"] = "Valentine", ["Love"] = "Valentine",
     ["Panas"] = "Summer", ["Hot"] = "Summer",
     ["Hantu"] = "Halloween", ["Spooky"] = "Halloween",
-    ["Natal"] = "Christmas", ["Winter"] = "Christmas"
+    ["Natal"] = "Christmas", ["Winter"] = "Christmas",
+    ["Baru"] = "NewYear", ["Tahun Baru"] = "NewYear"
 }
 
 Theme.Opposites = {
@@ -76,7 +98,8 @@ Theme.Opposites = {
     Ember = "Ocean", Ocean = "Ember",
     Forest = "Midnight",
     Valentine = "Halloween", Halloween = "Valentine",
-    Summer = "Christmas", Christmas = "Summer"
+    Summer = "Christmas", Christmas = "Summer",
+    NewYear = "Anniversary", Anniversary = "NewYear"
 }
 
 Theme.Current = Theme.List.Midnight
@@ -184,7 +207,15 @@ function Theme.Apply(themeName)
     if not resolved then return false end
     local themeData = Theme.List[resolved]
     if not themeData then return false end
-    return Theme.ApplyThemeData(themeData, resolved, nil)
+    
+    Theme.ApplyThemeData(themeData, resolved, nil)
+    
+    local mainGui = CoreGui:FindFirstChild("KuroHubUI")
+    if mainGui and mainGui:FindFirstChild("Main") then
+        Theme.ApplyThemeEffect(mainGui.Main, resolved)
+    end
+    
+    return true
 end
 
 function Theme.ApplyOpposite(themeName)
@@ -257,18 +288,40 @@ function Theme.StopAnimation(instance)
 end
 
 local EFFECTS = {
-    Hearts = {"♥", "♡"},
-    Bubbles = {"○", "◦", "°"},
+    Stars = {"★", "☆", "✧"},
+    Ash = {"•", "·", "◦"},
+    Leaves = {"❦", "❧", "✿"},
+    Blood = {"♦", "◆", "•"},
+    Butterflies = {"❀", "✿", "❁"},
     Embers = {"✦", "◆", "•"},
+    Bubbles = {"○", "◦", "°"},
+    Hearts = {"♥", "♡"},
+    Valentine = {"♥", "❥", "❦", "✿", "❀"},
+    Summer = {"☀", "☼", "°", "∘", "○", "≈"},
+    Halloween = {"☾", "✧", "✦", "•", "✹"},
+    Christmas = {"❄", "❅", "✧", "★", "▣"},
+    NewYear = {"✺", "✦", "✧", "▴", "★"},
+    Anniversary = {"★", "✧", "✦", "◆", "▣"},
     Snow = {"❄", "❅", "✧"},
     Sparkles = {"✦", "✧", "✺"},
     Golden = {"✦", "✧", "◆"}
 }
 
 local EFFECT_COLORS = {
-    Hearts = color(255, 125, 165),
-    Bubbles = color(103, 225, 229),
+    Stars = color(200, 220, 255),
+    Ash = color(180, 180, 190),
+    Leaves = color(130, 200, 150),
+    Blood = color(200, 80, 90),
+    Butterflies = color(180, 160, 230),
     Embers = color(255, 139, 67),
+    Bubbles = color(103, 225, 229),
+    Hearts = color(255, 125, 165),
+    Valentine = color(255, 140, 170),
+    Summer = color(255, 220, 100),
+    Halloween = color(200, 120, 255),
+    Christmas = color(200, 230, 255),
+    NewYear = color(255, 200, 100),
+    Anniversary = color(255, 220, 130),
     Snow = color(238, 247, 255),
     Sparkles = color(255, 218, 139),
     Golden = color(242, 207, 133)
@@ -345,6 +398,28 @@ end
 
 function Theme.ClearEventEffects()
     for parent in pairs(activeEffects) do Theme.StopEventEffect(parent) end
+end
+
+function Theme.ApplyThemeEffect(parent, themeName)
+    if not parent or not themeName then return nil end
+    Theme.StopEventEffect(parent)
+    local resolved = Theme.ResolveName(themeName)
+    if not resolved then return nil end
+    local eventData = Theme.EventList[resolved]
+    if eventData and eventData.effect then
+        return Theme.AttachEventEffect(parent, resolved)
+    end
+    local themeData = Theme.List[resolved]
+    if themeData and themeData.effect and themeData.effect ~= "None" then
+        Theme.EventList["__theme_" .. resolved] = {
+            name = resolved .. " Effect",
+            theme = themeData,
+            effect = themeData.effect,
+            dates = {}
+        }
+        return Theme.AttachEventEffect(parent, "__theme_" .. resolved)
+    end
+    return nil
 end
 
 function Theme.Shimmer(instance, duration, interval)
