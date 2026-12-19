@@ -181,6 +181,7 @@ function Theme.ApplyThemeData(themeData, themeName, eventName)
     Theme.Current = themeData
     Theme.CurrentName = themeName or themeData.name or "Custom"
     Theme.CurrentEvent = eventName
+
     for key, elements in pairs(Theme.Elements) do
         local value = themeData[key]
         if value then
@@ -199,6 +200,16 @@ function Theme.ApplyThemeData(themeData, themeName, eventName)
             end
         end
     end
+
+    local effectName = themeData.effect or "None"
+    local texture = EFFECT_TEXTURES[effectName]
+    local effectColor = EFFECT_COLORS[effectName]
+    if texture and effectColor then
+        Theme.AttachPlayerParticle(texture, effectColor)
+    else
+        Theme.RemovePlayerParticle()
+    end
+
     return true
 end
 
@@ -287,24 +298,24 @@ function Theme.StopAnimation(instance)
     return true
 end
 
-local EFFECTS = {
-    Stars = {"★", "☆", "✧"},
-    Ash = {"•", "·", "◦"},
-    Leaves = {"❦", "❧", "✿"},
-    Blood = {"♦", "◆", "•"},
-    Butterflies = {"❀", "✿", "❁"},
-    Embers = {"✦", "◆", "•"},
-    Bubbles = {"○", "◦", "°"},
-    Hearts = {"♥", "♡"},
-    Valentine = {"♥", "❥", "❦", "✿", "❀"},
-    Summer = {"☀", "☼", "°", "∘", "○", "≈"},
-    Halloween = {"☾", "✧", "✦", "•", "✹"},
-    Christmas = {"❄", "❅", "✧", "★", "▣"},
-    NewYear = {"✺", "✦", "✧", "▴", "★"},
-    Anniversary = {"★", "✧", "✦", "◆", "▣"},
-    Snow = {"❄", "❅", "✧"},
-    Sparkles = {"✦", "✧", "✺"},
-    Golden = {"✦", "✧", "◆"}
+local EFFECT_TEXTURES = {
+    Stars = "rbxassetid://5860841663",
+    Ash = "rbxassetid://5857892330",
+    Leaves = "rbxassetid://6703369286",
+    Blood = "rbxassetid://5857892330",
+    Butterflies = "rbxassetid://5860841663",
+    Embers = "rbxassetid://5833235272",
+    Bubbles = "rbxassetid://5857892330",
+    Hearts = "rbxassetid://5857851618",
+    Valentine = "rbxassetid://5857851618",
+    Summer = "rbxassetid://5857892330",
+    Halloween = "rbxassetid://5833323391",
+    Christmas = "rbxassetid://5860841663",
+    NewYear = "rbxassetid://5833235272",
+    Anniversary = "rbxassetid://6772783963",
+    Snow = "rbxassetid://5860841663",
+    Sparkles = "rbxassetid://6772783963",
+    Golden = "rbxassetid://5860841663"
 }
 
 local EFFECT_COLORS = {
@@ -333,9 +344,10 @@ function Theme.AttachEventEffect(parent, eventName)
     if not eventData then return nil end
     Theme.StopEventEffect(parent)
     local effectName = eventData.effect
-    local symbols = EFFECTS[effectName]
+    local texture = EFFECT_TEXTURES[effectName]
     local effectColor = EFFECT_COLORS[effectName]
-    if not symbols or not effectColor then return nil end
+    if not texture or not effectColor then return nil end
+
     local overlay = Instance.new("Frame")
     overlay.Name = "KuroEventEffects"
     overlay.BackgroundTransparency = 1
@@ -347,44 +359,85 @@ function Theme.AttachEventEffect(parent, eventName)
     overlay.Selectable = false
     overlay.ZIndex = parent.ZIndex + 5
     overlay.Parent = parent
+
     local state = { running = true, overlay = overlay }
     activeEffects[parent] = state
+
     task.spawn(function()
         while state.running and overlay.Parent do
-            local label = Instance.new("TextLabel")
-            local symbol = symbols[math.random(1, #symbols)]
-            local size = math.random(12, 23)
-            label.Name = "EventParticle"
-            label.BackgroundTransparency = 1
-            label.BorderSizePixel = 0
-            label.Text = symbol
-            label.TextColor3 = effectColor
-            label.TextTransparency = 0.2
-            label.TextSize = size
-            label.Font = Enum.Font.GothamBold
-            label.Size = UDim2.fromOffset(size + 8, size + 8)
-            label.Position = UDim2.new(math.random(), 0, -0.08, 0)
-            label.AnchorPoint = Vector2.new(0.5, 0.5)
-            label.Rotation = math.random(-25, 25)
-            label.ZIndex = overlay.ZIndex + 1
-            label.Parent = overlay
+            local img = Instance.new("ImageLabel")
+            local size = math.random(14, 26)
+            img.Name = "EventParticle"
+            img.BackgroundTransparency = 1
+            img.BorderSizePixel = 0
+            img.Image = texture
+            img.ImageColor3 = effectColor
+            img.ImageTransparency = 0.2
+            img.Size = UDim2.fromOffset(size, size)
+            img.Position = UDim2.new(math.random(), 0, -0.08, 0)
+            img.AnchorPoint = Vector2.new(0.5, 0.5)
+            img.Rotation = math.random(-25, 25)
+            img.ZIndex = overlay.ZIndex + 1
+            img.Parent = overlay
+
             local duration = math.random(35, 65) / 10
             local targetPosition = UDim2.new(
-                math.clamp(label.Position.X.Scale + math.random(-15, 15) / 100, 0, 1),
+                math.clamp(img.Position.X.Scale + math.random(-15, 15) / 100, 0, 1),
                 0, 1.1, 0
             )
             local tween = TweenService:Create(
-                label,
+                img,
                 TweenInfo.new(duration, Enum.EasingStyle.Linear, Enum.EasingDirection.Out),
-                { Position = targetPosition, TextTransparency = 1, Rotation = label.Rotation + math.random(-90, 90) }
+                { Position = targetPosition, ImageTransparency = 1, Rotation = img.Rotation + math.random(-90, 90) }
             )
             tween:Play()
             tween.Completed:Wait()
-            label:Destroy()
+            img:Destroy()
             task.wait(math.random(2, 7) / 10)
         end
     end)
     return overlay
+end
+
+local playerParticles = {}
+
+function Theme.AttachPlayerParticle(assetId, color)
+    local lp = game:GetService("Players").LocalPlayer
+    local char = lp.Character
+    if not char then return end
+    local hrp = char:FindFirstChild("HumanoidRootPart")
+    if not hrp then return end
+
+    Theme.RemovePlayerParticle()
+
+    local part = Instance.new("Part")
+    part.Name = "KuroPlayerParticle"
+    part.Size = Vector3.new(1, 1, 1)
+    part.Transparency = 1
+    part.Anchored = false
+    part.CanCollide = false
+    part.Parent = hrp
+
+    local emitter = Instance.new("ParticleEmitter")
+    emitter.Texture = assetId
+    emitter.Color = ColorSequence.new(color)
+    emitter.Rate = 5
+    emitter.Lifetime = NumberRange.new(1, 2)
+    emitter.Speed = NumberRange.new(1, 3)
+    emitter.SpreadAngle = Vector2.new(180, 180)
+    emitter.LightEmission = 1
+    emitter.Parent = part
+
+    playerParticles[char] = part
+end
+
+function Theme.RemovePlayerParticle()
+    for char, part in pairs(playerParticles) do
+        if part and part.Parent then
+            part:Destroy()
+        end
+    end
+    table.clear(playerParticles)
 end
 
 function Theme.StopEventEffect(parent)
@@ -397,7 +450,10 @@ function Theme.StopEventEffect(parent)
 end
 
 function Theme.ClearEventEffects()
-    for parent in pairs(activeEffects) do Theme.StopEventEffect(parent) end
+    for parent in pairs(activeEffects) do
+        Theme.StopEventEffect(parent)
+    end
+    Theme.RemovePlayerParticle()
 end
 
 function Theme.ApplyThemeEffect(parent, themeName)
