@@ -648,75 +648,72 @@ function Window.Create(Theme, Components)
     cardHint.Parent = cardView
 
     local function renderScriptList()
-        for _, child in ipairs(scriptListPanel:GetChildren()) do
-            if child:IsA("Frame") or child:IsA("TextButton") then
-                child:Destroy()
-            end
-        end
-
-        local activeMap = _G.KuroActiveScripts or {}
-        local activeNames = {}
-        for name in pairs(activeMap) do
-            table.insert(activeNames, name)
-        end
-
-        if #activeNames == 0 then
-            local empty = Instance.new("TextLabel")
-            empty.Size = UDim2.new(1, 0, 0, 24)
-            empty.BackgroundTransparency = 1
-            empty.Text = "Tidak ada script aktif"
-            empty.TextColor3 = Color3.fromRGB(130, 135, 150)
-            empty.Font = Enum.Font.Gotham
-            empty.TextSize = 10
-            empty.Parent = scriptListPanel
-            return
-        end
-
-        for idx, name in ipairs(activeNames) do
-            local row = Instance.new("Frame")
-            row.Size = UDim2.new(1, -8, 0, 24)
-            row.Position = UDim2.fromOffset(4, 0)
-            row.BackgroundColor3 = Color3.fromRGB(22, 24, 32)
-            row.BorderSizePixel = 0
-            row.LayoutOrder = idx
-            row.Parent = scriptListPanel
-            createCorner(row, 6)
-
-            local lbl = Instance.new("TextLabel")
-            lbl.Size = UDim2.new(1, -36, 1, 0)
-            lbl.Position = UDim2.fromOffset(8, 0)
-            lbl.BackgroundTransparency = 1
-            lbl.Text = name
-            lbl.TextColor3 = Color3.fromRGB(220, 225, 235)
-            lbl.Font = Enum.Font.GothamMedium
-            lbl.TextSize = 10
-            lbl.TextXAlignment = Enum.TextXAlignment.Left
-            lbl.TextTruncate = Enum.TextTruncate.AtEnd
-            lbl.Parent = row
-
-            local offBtn = Instance.new("TextButton")
-            offBtn.Size = UDim2.fromOffset(26, 18)
-            offBtn.Position = UDim2.new(1, -30, 0.5, -9)
-            offBtn.BackgroundColor3 = Color3.fromRGB(220, 60, 60)
-            offBtn.Text = "X"
-            offBtn.TextColor3 = Color3.new(1, 1, 1)
-            offBtn.Font = Enum.Font.GothamBold
-            offBtn.TextSize = 10
-            offBtn.AutoButtonColor = false
-            offBtn.Parent = row
-            createCorner(offBtn, 4)
-
-            offBtn.MouseButton1Click:Connect(function()
-                local disableFn = activeMap[name]
-                if disableFn then
-                    pcall(disableFn)
-                end
-                task.wait(0.1)
-                renderScriptList()
-            end)
+    for _, child in ipairs(scriptListPanel:GetChildren()) do
+        if child:IsA("Frame") or child:IsA("TextButton") then
+            child:Destroy()
         end
     end
 
+    local activeList = {}
+    if self.BoundHandler and self.BoundHandler.ActiveList then
+        activeList = self.BoundHandler.ActiveList
+    end
+
+    if #activeList == 0 then
+        local empty = Instance.new("TextLabel")
+        empty.Size = UDim2.new(1, 0, 0, 24)
+        empty.BackgroundTransparency = 1
+        empty.Text = "Tidak ada script aktif"
+        empty.TextColor3 = Color3.fromRGB(130, 135, 150)
+        empty.Font = Enum.Font.Gotham
+        empty.TextSize = 10
+        empty.Parent = scriptListPanel
+        return
+    end
+
+    for idx, item in ipairs(activeList) do
+        local row = Instance.new("Frame")
+        row.Size = UDim2.new(1, -8, 0, 24)
+        row.Position = UDim2.fromOffset(4, 0)
+        row.BackgroundColor3 = Color3.fromRGB(22, 24, 32)
+        row.BorderSizePixel = 0
+        row.LayoutOrder = idx
+        row.Parent = scriptListPanel
+        createCorner(row, 6)
+
+        local lbl = Instance.new("TextLabel")
+        lbl.Size = UDim2.new(1, -36, 1, 0)
+        lbl.Position = UDim2.fromOffset(8, 0)
+        lbl.BackgroundTransparency = 1
+        lbl.Text = item.name
+        lbl.TextColor3 = Color3.fromRGB(220, 225, 235)
+        lbl.Font = Enum.Font.GothamMedium
+        lbl.TextSize = 10
+        lbl.TextXAlignment = Enum.TextXAlignment.Left
+        lbl.TextTruncate = Enum.TextTruncate.AtEnd
+        lbl.Parent = row
+
+        local offBtn = Instance.new("TextButton")
+        offBtn.Size = UDim2.fromOffset(26, 18)
+        offBtn.Position = UDim2.new(1, -30, 0.5, -9)
+        offBtn.BackgroundColor3 = Color3.fromRGB(220, 60, 60)
+        offBtn.Text = "X"
+        offBtn.TextColor3 = Color3.new(1, 1, 1)
+        offBtn.Font = Enum.Font.GothamBold
+        offBtn.TextSize = 10
+        offBtn.AutoButtonColor = false
+        offBtn.Parent = row
+        createCorner(offBtn, 4)
+
+        offBtn.MouseButton1Click:Connect(function()
+            if item.disable then
+                pcall(item.disable)
+            end
+            task.wait(0.1)
+            renderScriptList()
+        end)
+    end
+end
     runningSummary.MouseButton1Click:Connect(function()
         local isOpen = scriptListPanel.Visible
         scriptListPanel.Visible = not isOpen
