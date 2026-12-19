@@ -12,56 +12,29 @@ local function notifyListeners()
     for name, _ in pairs(_G.KuroActiveScripts) do
         _G.KuroActiveScripts[name] = nil
     end
-    for _, name in ipairs(Handler.ActiveList) do
-        _G.KuroActiveScripts[name] = function()
-            setFeatureActive(name, false)
-        end
+    for _, item in ipairs(Handler.ActiveList) do
+        _G.KuroActiveScripts[item.name] = item.disable
     end
     for _, fn in ipairs(listeners) do
         task.spawn(fn, Handler.ActiveList)
     end
 end
 
-local function setFeatureActive(label, isActive)
+local function setFeatureActive(label, isActive, disableFn)
     local foundIndex = nil
-    for i, name in ipairs(Handler.ActiveList) do
-        if name == label then
+    for i, item in ipairs(Handler.ActiveList) do
+        if item.name == label then
             foundIndex = i
             break
         end
     end
 
     if isActive and not foundIndex then
-        table.insert(Handler.ActiveList, label)
+        table.insert(Handler.ActiveList, { name = label, disable = disableFn })
         notifyListeners()
     elseif not isActive and foundIndex then
         table.remove(Handler.ActiveList, foundIndex)
         notifyListeners()
-    end
-end
-
-function Handler.NotifyActiveChanged()
-    _G.KuroActiveScripts = _G.KuroActiveScripts or {}
-    for name, _ in pairs(_G.KuroActiveScripts) do
-        _G.KuroActiveScripts[name] = nil
-    end
-    for _, name in ipairs(Handler.ActiveList) do
-        _G.KuroActiveScripts[name] = function()
-            for _, tab in ipairs(Window.Tabs) do
-                for _, child in ipairs(tab.Scroll:GetDescendants()) do
-                    if child:IsA("TextLabel") and child.Text == name then
-                        local toggle = child:FindFirstAncestorOfClass("Frame")
-                        if toggle then
-                            local btn = toggle:FindFirstChild("ToggleButton")
-                            if btn then
-                                btn:Fire("MouseButton1Click")
-                            end
-                        end
-                        return
-                    end
-                end
-            end
-        end
     end
 end
 
@@ -82,10 +55,19 @@ function Handler.Section(parent, title)
     local api = { Raw = sec }
 
     function api:Toggle(label, desc, tbl, key, extraFn, noTrack)
-        local ui = Components.CreateToggle(sec, Theme, label, desc, tbl[key], function(s)
+        local ui
+
+        local function disable()
+            tbl[key] = false
+            if ui and ui.set then
+                pcall(ui.set, false)
+            end
+        end
+
+        ui = Components.CreateToggle(sec, Theme, label, desc, tbl[key], function(s)
             tbl[key] = s
             if not noTrack then
-                setFeatureActive(label, s)
+                setFeatureActive(label, s, disable)
             end
             if extraFn then
                 extraFn(s)
@@ -93,7 +75,7 @@ function Handler.Section(parent, title)
         end)
 
         if not noTrack and tbl[key] == true then
-            setFeatureActive(label, true)
+            setFeatureActive(label, true, disable)
         end
 
         if SaveSystem then
