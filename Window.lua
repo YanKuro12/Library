@@ -9,6 +9,7 @@ local Window = {}
 local WINDOW_SIZE = UDim2.fromOffset(620, 365)
 local PILL_SIZE = UDim2.fromOffset(178, 36)
 local CARD_SIZE = UDim2.fromOffset(325, 194)
+local CARD_EXPANDED_SIZE = UDim2.fromOffset(325, 320)
 
 local function tween(obj, time, props, style)
     local animation = TweenService:Create(
@@ -235,6 +236,72 @@ function Window.Create(Theme, Components)
     local settingsBtn = CreateHeaderBtn("rbxassetid://10734950309", nil, -100)
     local resizeBtn = CreateHeaderBtn("rbxassetid://10734896206", nil, -70)
     local closeBtn = CreateHeaderBtn("rbxassetid://10747384394", Color3.fromRGB(255, 85, 95), -40)
+
+    local searchActive = false
+    local searchBox = Instance.new("TextBox")
+    searchBox.Name = "SearchBox"
+    searchBox.Size = UDim2.fromOffset(160, 24)
+    searchBox.Position = UDim2.new(1, -300, 0.5, -12)
+    searchBox.BackgroundColor3 = Theme.Current.surfaceAlt
+    searchBox.BorderSizePixel = 0
+    searchBox.Text = ""
+    searchBox.PlaceholderText = "Search feature..."
+    searchBox.PlaceholderColor3 = Theme.Current.textMuted
+    searchBox.TextColor3 = Theme.Current.text
+    searchBox.Font = Enum.Font.Gotham
+    searchBox.TextSize = 10
+    searchBox.ClearTextOnFocus = false
+    searchBox.Visible = false
+    searchBox.Parent = header
+    createCorner(searchBox, 6)
+
+    connect(searchBtn.MouseButton1Click, function()
+        searchActive = not searchActive
+        searchBox.Visible = searchActive
+        if searchActive then
+            searchBox:CaptureFocus()
+        else
+            searchBox.Text = ""
+        end
+    end)
+
+    local function filterFeatures(query)
+        if query == "" then
+            for _, tab in ipairs(self.Tabs) do
+                for _, child in ipairs(tab.Scroll:GetChildren()) do
+                    if child:IsA("GuiObject") then
+                        child.Visible = true
+                    end
+                end
+            end
+            return
+        end
+        local q = query:lower()
+        for _, tab in ipairs(self.Tabs) do
+            local tabMatch = tab.Name:lower():find(q, 1, true) ~= nil
+            for _, child in ipairs(tab.Scroll:GetChildren()) do
+                if child:IsA("GuiObject") then
+                    local match = tabMatch
+                    if not match then
+                        for _, d in ipairs(child:GetDescendants()) do
+                            if d:IsA("TextLabel") or d:IsA("TextButton") or d:IsA("TextBox") then
+                                local txt = (d.Text or d.PlaceholderText or ""):lower()
+                                if txt:find(q, 1, true) then
+                                    match = true
+                                    break
+                                end
+                            end
+                        end
+                    end
+                    child.Visible = match
+                end
+            end
+        end
+    end
+
+    connect(searchBox:GetPropertyChangedSignal("Text"), function()
+        filterFeatures(searchBox.Text)
+    end)
 
     local tabBar = Instance.new("Frame")
     tabBar.Name = "TabBar"
@@ -536,9 +603,9 @@ function Window.Create(Theme, Components)
     local chipRunning = createChip("Running 0")
     local chipTab = createChip("Tab Home")
 
-    local runningSummary = Instance.new("TextLabel")
-    runningSummary.Size = UDim2.new(1, 0, 0, 16)
-    runningSummary.Position = UDim2.fromOffset(0, 124)
+    local runningSummary = Instance.new("TextButton")
+    runningSummary.Size = UDim2.new(1, 0, 0, 18)
+    runningSummary.Position = UDim2.fromOffset(0, 122)
     runningSummary.BackgroundTransparency = 1
     runningSummary.Text = "Running: None"
     runningSummary.TextColor3 = Color3.fromRGB(200, 205, 220)
@@ -546,12 +613,31 @@ function Window.Create(Theme, Components)
     runningSummary.TextSize = 10
     runningSummary.TextXAlignment = Enum.TextXAlignment.Left
     runningSummary.TextTruncate = Enum.TextTruncate.AtEnd
+    runningSummary.AutoButtonColor = false
     runningSummary.ZIndex = 17
     runningSummary.Parent = cardView
 
+    local scriptListPanel = Instance.new("ScrollingFrame")
+    scriptListPanel.Name = "ScriptListPanel"
+    scriptListPanel.Size = UDim2.new(1, 0, 0, 110)
+    scriptListPanel.Position = UDim2.fromOffset(0, 144)
+    scriptListPanel.BackgroundTransparency = 1
+    scriptListPanel.BorderSizePixel = 0
+    scriptListPanel.ScrollBarThickness = 2
+    scriptListPanel.AutomaticCanvasSize = Enum.AutomaticSize.Y
+    scriptListPanel.CanvasSize = UDim2.new(0, 0, 0, 0)
+    scriptListPanel.Visible = false
+    scriptListPanel.ZIndex = 20
+    scriptListPanel.Parent = cardView
+
+    local listLayout = Instance.new("UIListLayout")
+    listLayout.Padding = UDim.new(0, 4)
+    listLayout.SortOrder = Enum.SortOrder.LayoutOrder
+    listLayout.Parent = scriptListPanel
+
     local cardHint = Instance.new("TextLabel")
     cardHint.Size = UDim2.new(1, 0, 0, 14)
-    cardHint.Position = UDim2.fromOffset(0, 146)
+    cardHint.Position = UDim2.fromOffset(0, 178)
     cardHint.BackgroundTransparency = 1
     cardHint.Text = "Tap pill untuk buka Hub • Tap luar kartu untuk tutup"
     cardHint.TextColor3 = Color3.fromRGB(115, 120, 135)
@@ -560,6 +646,87 @@ function Window.Create(Theme, Components)
     cardHint.TextXAlignment = Enum.TextXAlignment.Left
     cardHint.ZIndex = 17
     cardHint.Parent = cardView
+
+    local function renderScriptList()
+        for _, child in ipairs(scriptListPanel:GetChildren()) do
+            if child:IsA("Frame") or child:IsA("TextButton") then
+                child:Destroy()
+            end
+        end
+
+        local activeMap = _G.KuroActiveScripts or {}
+        local activeNames = {}
+        for name in pairs(activeMap) do
+            table.insert(activeNames, name)
+        end
+
+        if #activeNames == 0 then
+            local empty = Instance.new("TextLabel")
+            empty.Size = UDim2.new(1, 0, 0, 24)
+            empty.BackgroundTransparency = 1
+            empty.Text = "Tidak ada script aktif"
+            empty.TextColor3 = Color3.fromRGB(130, 135, 150)
+            empty.Font = Enum.Font.Gotham
+            empty.TextSize = 10
+            empty.Parent = scriptListPanel
+            return
+        end
+
+        for idx, name in ipairs(activeNames) do
+            local row = Instance.new("Frame")
+            row.Size = UDim2.new(1, -8, 0, 24)
+            row.Position = UDim2.fromOffset(4, 0)
+            row.BackgroundColor3 = Color3.fromRGB(22, 24, 32)
+            row.BorderSizePixel = 0
+            row.LayoutOrder = idx
+            row.Parent = scriptListPanel
+            createCorner(row, 6)
+
+            local lbl = Instance.new("TextLabel")
+            lbl.Size = UDim2.new(1, -36, 1, 0)
+            lbl.Position = UDim2.fromOffset(8, 0)
+            lbl.BackgroundTransparency = 1
+            lbl.Text = name
+            lbl.TextColor3 = Color3.fromRGB(220, 225, 235)
+            lbl.Font = Enum.Font.GothamMedium
+            lbl.TextSize = 10
+            lbl.TextXAlignment = Enum.TextXAlignment.Left
+            lbl.TextTruncate = Enum.TextTruncate.AtEnd
+            lbl.Parent = row
+
+            local offBtn = Instance.new("TextButton")
+            offBtn.Size = UDim2.fromOffset(26, 18)
+            offBtn.Position = UDim2.new(1, -30, 0.5, -9)
+            offBtn.BackgroundColor3 = Color3.fromRGB(220, 60, 60)
+            offBtn.Text = "X"
+            offBtn.TextColor3 = Color3.new(1, 1, 1)
+            offBtn.Font = Enum.Font.GothamBold
+            offBtn.TextSize = 10
+            offBtn.AutoButtonColor = false
+            offBtn.Parent = row
+            createCorner(offBtn, 4)
+
+            offBtn.MouseButton1Click:Connect(function()
+                local disableFn = activeMap[name]
+                if disableFn then
+                    pcall(disableFn)
+                end
+                task.wait(0.1)
+                renderScriptList()
+            end)
+        end
+    end
+
+    runningSummary.MouseButton1Click:Connect(function()
+        local isOpen = scriptListPanel.Visible
+        scriptListPanel.Visible = not isOpen
+        if not isOpen then
+            renderScriptList()
+            tween(island, 0.2, { Size = CARD_EXPANDED_SIZE }, Enum.EasingStyle.Back)
+        else
+            tween(island, 0.2, { Size = CARD_SIZE }, Enum.EasingStyle.Quint)
+        end
+    end)
 
     local function refreshActiveInfo(list)
         activeScripts = type(list) == "table" and list or {}
@@ -570,12 +737,11 @@ function Window.Create(Theme, Components)
         if count == 0 then
             runningSummary.Text = "Running: None"
         else
-            local preview = {}
-            for i = 1, math.min(3, count) do
-                table.insert(preview, activeScripts[i])
-            end
-            local extra = count > 3 and (" +" .. tostring(count - 3)) or ""
-            runningSummary.Text = "Running: " .. table.concat(preview, " • ") .. extra
+            runningSummary.Text = "Running: " .. tostring(count) .. " script(s)"
+        end
+
+        if scriptListPanel.Visible then
+            renderScriptList()
         end
     end
 
@@ -652,6 +818,7 @@ function Window.Create(Theme, Components)
         dismissBackdrop.Visible = false
         cardView.Visible = false
         pillView.Visible = true
+        scriptListPanel.Visible = false
         islandCorner.CornerRadius = UDim.new(0, 22)
         tween(island, 0.26, { Size = PILL_SIZE }, Enum.EasingStyle.Quint)
     end
