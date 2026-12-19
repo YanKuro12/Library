@@ -31,6 +31,31 @@ local function setFeatureActive(label, isActive)
     end
 end
 
+function Handler.NotifyActiveChanged()
+    _G.KuroActiveScripts = _G.KuroActiveScripts or {}
+    for name, _ in pairs(_G.KuroActiveScripts) do
+        _G.KuroActiveScripts[name] = nil
+    end
+    for _, name in ipairs(Handler.ActiveList) do
+        _G.KuroActiveScripts[name] = function()
+            for _, tab in ipairs(Window.Tabs) do
+                for _, child in ipairs(tab.Scroll:GetDescendants()) do
+                    if child:IsA("TextLabel") and child.Text == name then
+                        local toggle = child:FindFirstAncestorOfClass("Frame")
+                        if toggle then
+                            local btn = toggle:FindFirstChild("ToggleButton")
+                            if btn then
+                                btn:Fire("MouseButton1Click")
+                            end
+                        end
+                        return
+                    end
+                end
+            end
+        end
+    end
+end
+
 function Handler.OnActiveChanged(fn)
     if type(fn) == "function" then
         table.insert(listeners, fn)
