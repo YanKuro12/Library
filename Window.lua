@@ -726,21 +726,21 @@ end
     end)
 
     local function refreshActiveInfo(list)
-        activeScripts = type(list) == "table" and list or {}
-        local count = #activeScripts
-        pillCount.Text = tostring(count)
-        chipRunning.Text = "Running " .. tostring(count)
+    activeScripts = type(list) == "table" and list or {}
+    local count = #activeScripts
+    pillCount.Text = tostring(count)
+    chipRunning.Text = "Running " .. tostring(count)
 
-        if count == 0 then
-            runningSummary.Text = "Running: None"
-        else
-            runningSummary.Text = "Running: " .. tostring(count) .. " script(s)"
-        end
-
-        if scriptListPanel.Visible then
-            renderScriptList()
-        end
+    if count == 0 then
+        runningSummary.Text = "Running: None"
+    else
+        runningSummary.Text = "Running: " .. tostring(count) .. " script(s)"
     end
+
+    if scriptListPanel.Visible then
+        renderScriptList()
+    end
+end
 
     function self:BindHandler(handlerMod)
     if handlerMod and handlerMod.OnActiveChanged then
