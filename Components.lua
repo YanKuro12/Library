@@ -879,7 +879,6 @@ function Components.CreateThemeCard(parent, Theme, themeName, currentThemeName, 
     themeType = themeType or "regular"
 
     local themeData
-
     if themeType == "event" then
         themeData = Theme.EventList and Theme.EventList[themeName]
     else
@@ -895,14 +894,13 @@ function Components.CreateThemeCard(parent, Theme, themeName, currentThemeName, 
 
     local btn = Instance.new("TextButton")
     btn.Name = (themeType == "event" and "EventTheme_" or "Theme_") .. themeName
-    btn.Size = UDim2.fromOffset(90, 78)
+    btn.Size = UDim2.fromOffset(90, 86)
     btn.BackgroundColor3 = themeData.surfaceAlt
     btn.BorderSizePixel = 0
     btn.AutoButtonColor = false
     btn.Text = ""
     btn.ClipsDescendants = true
     btn.Parent = parent
-
     createCorner(btn, 9)
 
     local stroke = Instance.new("UIStroke")
@@ -913,10 +911,11 @@ function Components.CreateThemeCard(parent, Theme, themeName, currentThemeName, 
 
     local preview = Instance.new("Frame")
     preview.Name = "Preview"
-    preview.Size = UDim2.new(1, -12, 0, 32)
+    preview.Size = UDim2.new(1, -12, 0, 38)
     preview.Position = UDim2.fromOffset(6, 6)
     preview.BackgroundColor3 = themeData.surface
     preview.BorderSizePixel = 0
+    preview.ClipsDescendants = true
     preview.Parent = btn
     createCorner(preview, 5)
 
@@ -936,12 +935,48 @@ function Components.CreateThemeCard(parent, Theme, themeName, currentThemeName, 
     line2.Parent = preview
     createCorner(line2, 5)
 
+    local line3 = Instance.new("Frame")
+    line3.Size = UDim2.new(0.5, 0, 0, 4)
+    line3.Position = UDim2.fromOffset(5, 23)
+    line3.BackgroundColor3 = themeData.textMuted
+    line3.BorderSizePixel = 0
+    line3.Parent = preview
+    createCorner(line3, 5)
+
+    local symbolMap = {
+        Midnight = "★",
+        Obsidian = "◆",
+        Ember = "✦",
+        Forest = "❦",
+        Crimson = "♦",
+        Ocean = "○",
+        Lavender = "✿",
+        Valentine = "♥",
+        Summer = "☀",
+        Halloween = "☾",
+        Christmas = "❄",
+        NewYear = "✺",
+        Anniversary = "✧"
+    }
+
+    local symbol = symbolMap[themeName] or "●"
+
+    local symbolLbl = Instance.new("TextLabel")
+    symbolLbl.Size = UDim2.fromOffset(18, 18)
+    symbolLbl.Position = UDim2.new(1, -22, 0, 4)
+    symbolLbl.BackgroundTransparency = 1
+    symbolLbl.Text = symbol
+    symbolLbl.TextColor3 = themeData.accent
+    symbolLbl.Font = Enum.Font.GothamBold
+    symbolLbl.TextSize = 14
+    symbolLbl.Parent = preview
+
     local label = createLabel(
         btn,
         Theme,
         themeName,
-        UDim2.new(1, -12, 0, 20),
-        UDim2.new(0, 6, 1, -25),
+        UDim2.new(1, -12, 0, 18),
+        UDim2.new(0, 6, 1, -22),
         themeData.text,
         10,
         Enum.Font.GothamSemibold
@@ -951,7 +986,7 @@ function Components.CreateThemeCard(parent, Theme, themeName, currentThemeName, 
     local check = Instance.new("TextLabel")
     check.Name = "SelectedIndicator"
     check.Size = UDim2.fromOffset(15, 15)
-    check.Position = UDim2.new(1, -19, 1, -20)
+    check.Position = UDim2.new(1, -19, 1, -19)
     check.BackgroundTransparency = 1
     check.Text = "✓"
     check.TextColor3 = themeData.accent
@@ -959,6 +994,68 @@ function Components.CreateThemeCard(parent, Theme, themeName, currentThemeName, 
     check.TextSize = 12
     check.Visible = isActive
     check.Parent = btn
+
+    if isActive then
+        local pulseState = { running = true }
+        task.spawn(function()
+            while pulseState.running and btn.Parent do
+                local tween1 = TweenService:Create(
+                    stroke,
+                    TweenInfo.new(1.2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut),
+                    { Transparency = 0, Thickness = 2.5 }
+                )
+                tween1:Play()
+                tween1.Completed:Wait()
+                if not pulseState.running or not btn.Parent then break end
+                local tween2 = TweenService:Create(
+                    stroke,
+                    TweenInfo.new(1.2, Enum.EasingStyle.Sine, Enum.EasingDirection.InOut),
+                    { Transparency = 0.3, Thickness = 1.5 }
+                )
+                tween2:Play()
+                tween2.Completed:Wait()
+            end
+        end)
+        btn.Destroying:Connect(function()
+            pulseState.running = false
+        end)
+    end
+
+    local shimmerState = { running = true }
+    task.spawn(function()
+        while shimmerState.running and preview.Parent do
+            local shimmer = Instance.new("Frame")
+            shimmer.Size = UDim2.new(0, 30, 1, 0)
+            shimmer.Position = UDim2.new(-0.3, 0, 0, 0)
+            shimmer.BackgroundColor3 = Color3.new(1, 1, 1)
+            shimmer.BackgroundTransparency = 0.85
+            shimmer.BorderSizePixel = 0
+            shimmer.ZIndex = 10
+            shimmer.Parent = preview
+
+            local grad = Instance.new("UIGradient")
+            grad.Transparency = NumberSequence.new{
+                NumberSequenceKeypoint.new(0, 1),
+                NumberSequenceKeypoint.new(0.5, 0.3),
+                NumberSequenceKeypoint.new(1, 1)
+            }
+            grad.Rotation = 20
+            grad.Parent = shimmer
+
+            local tw = TweenService:Create(
+                shimmer,
+                TweenInfo.new(1.5, Enum.EasingStyle.Linear),
+                { Position = UDim2.new(1.2, 0, 0, 0) }
+            )
+            tw:Play()
+            tw.Completed:Wait()
+            shimmer:Destroy()
+            task.wait(4)
+        end
+    end)
+    btn.Destroying:Connect(function()
+        shimmerState.running = false
+    end)
 
     local cardState = {
         button = btn,
@@ -971,10 +1068,37 @@ function Components.CreateThemeCard(parent, Theme, themeName, currentThemeName, 
         activeThemeCard = cardState
     end
 
+    btn.MouseEnter:Connect(function()
+        TweenService:Create(btn, TweenInfo.new(0.15), {
+            BackgroundColor3 = themeData.surface
+        }):Play()
+        TweenService:Create(stroke, TweenInfo.new(0.15), {
+            Color = themeData.accent,
+            Thickness = 2
+        }):Play()
+        TweenService:Create(symbolLbl, TweenInfo.new(0.15), {
+            TextSize = 18
+        }):Play()
+    end)
+
+    btn.MouseLeave:Connect(function()
+        if activeThemeCard ~= cardState then
+            TweenService:Create(btn, TweenInfo.new(0.15), {
+                BackgroundColor3 = themeData.surfaceAlt
+            }):Play()
+            TweenService:Create(stroke, TweenInfo.new(0.15), {
+                Color = themeData.border,
+                Thickness = 1
+            }):Play()
+        end
+        TweenService:Create(symbolLbl, TweenInfo.new(0.15), {
+            TextSize = 14
+        }):Play()
+    end)
+
     btn.MouseButton1Click:Connect(function()
         if applyFunc then
             local success, err = pcall(applyFunc, themeName)
-
             if not success then
                 warn("[KuroComponents] Theme apply failed:", err)
                 return
@@ -1123,13 +1247,13 @@ function Components.CreateSlider(parent, Theme, titleText, descText, min, max, s
     return { get = function() return currentVal end, set = setValue }
 end
 
-function Components.CreateButton(parent, Theme, titleText, descText, actionText, callback)
+function Components.CreateButton(parent, Theme, titleText, descText, actionText, callback, iconId)
     local inSection = parent and parent.Name == "SectionBox"
     addDividerIfNeeded(parent, Theme)
 
     local row = Instance.new("TextButton")
     row.Name = "KuroButtonRow"
-    row.Size = UDim2.new(1, 0, 0, 38)
+    row.Size = UDim2.new(1, 0, 0, 36)
     row.BackgroundColor3 = inSection and Theme.Current.accent or Theme.Current.surfaceAlt
     row.BackgroundTransparency = inSection and 1 or 0
     row.BorderSizePixel = 0
@@ -1145,12 +1269,27 @@ function Components.CreateButton(parent, Theme, titleText, descText, actionText,
         Theme.Register(row, "BackgroundColor3", "accent")
     end
 
+    local contentLeft = 12
+    if iconId then
+        local iconLbl = Instance.new("ImageLabel")
+        iconLbl.Name = "BtnIcon"
+        iconLbl.Size = UDim2.fromOffset(14, 14)
+        iconLbl.Position = UDim2.new(0, 12, 0.5, -7)
+        iconLbl.BackgroundTransparency = 1
+        iconLbl.Image = iconId
+        iconLbl.ImageColor3 = Theme.Current.accent
+        iconLbl.ScaleType = Enum.ScaleType.Fit
+        iconLbl.Parent = row
+        Theme.Register(iconLbl, "ImageColor3", "accent")
+        contentLeft = 32
+    end
+
     local title = createLabel(
         row,
         Theme,
         titleText,
-        UDim2.new(1, -85, 0, 38),
-        UDim2.fromOffset(12, 0),
+        UDim2.new(1, -(contentLeft + 38), 1, 0),
+        UDim2.fromOffset(contentLeft, 0),
         Theme.Current.text,
         11,
         Enum.Font.GothamSemibold
@@ -1158,44 +1297,66 @@ function Components.CreateButton(parent, Theme, titleText, descText, actionText,
     title.TextTruncate = Enum.TextTruncate.AtEnd
     Theme.Register(title, "TextColor3", "text")
 
-    attachInfoTooltip(row, title, Theme, descText)
-
     local hint = createLabel(
         row,
         Theme,
-        tostring(actionText or "›"),
-        UDim2.fromOffset(65, 38),
-        UDim2.new(1, -77, 0, 0),
+        ">",
+        UDim2.fromOffset(32, 36),
+        UDim2.new(1, -38, 0, 0),
         Theme.Current.accent,
-        11,
-        Enum.Font.GothamMedium
+        14,
+        Enum.Font.GothamBold
     )
     hint.TextXAlignment = Enum.TextXAlignment.Right
-    hint.TextTransparency = 0.25
+    hint.TextTransparency = 0.15
     Theme.Register(hint, "TextColor3", "accent")
 
+    local originalPos = title.Position
+    local hoverTween = nil
+
     row.MouseEnter:Connect(function()
-        tween(row, 0.15, { BackgroundTransparency = inSection and 0.92 or 0.15 })
-        tween(hint, 0.15, { TextTransparency = 0 })
+        if hoverTween then hoverTween:Cancel() end
+        hoverTween = TweenService:Create(row, TweenInfo.new(0.15, Enum.EasingStyle.Quint), {
+            BackgroundTransparency = inSection and 0.92 or 0.15
+        })
+        hoverTween:Play()
+        TweenService:Create(hint, TweenInfo.new(0.15), { TextTransparency = 0 }):Play()
+        TweenService:Create(title, TweenInfo.new(0.15, Enum.EasingStyle.Quint), {
+            Position = originalPos + UDim2.fromOffset(4, 0)
+        }):Play()
     end)
 
     row.MouseLeave:Connect(function()
-        tween(row, 0.15, { BackgroundTransparency = inSection and 1 or 0 })
-        tween(hint, 0.15, { TextTransparency = 0.25 })
+        if hoverTween then hoverTween:Cancel() end
+        hoverTween = TweenService:Create(row, TweenInfo.new(0.15, Enum.EasingStyle.Quint), {
+            BackgroundTransparency = inSection and 1 or 0
+        })
+        hoverTween:Play()
+        TweenService:Create(hint, TweenInfo.new(0.15), { TextTransparency = 0.15 }):Play()
+        TweenService:Create(title, TweenInfo.new(0.15, Enum.EasingStyle.Quint), {
+            Position = originalPos
+        }):Play()
     end)
 
     local busy = false
     row.MouseButton1Click:Connect(function()
-        if busy then
-            return
-        end
+        if busy then return end
         busy = true
 
-        tween(row, 0.08, { BackgroundTransparency = inSection and 0.84 or 0.3 })
-        tween(title, 0.08, { Position = UDim2.fromOffset(15, 0) })
+        TweenService:Create(row, TweenInfo.new(0.08), {
+            BackgroundTransparency = inSection and 0.84 or 0.3
+        }):Play()
+        TweenService:Create(title, TweenInfo.new(0.08), {
+            Position = originalPos + UDim2.fromOffset(2, 0)
+        }):Play()
+
         task.delay(0.1, function()
-            tween(row, 0.14, { BackgroundTransparency = inSection and 0.92 or 0 })
-            tween(title, 0.14, { Position = UDim2.fromOffset(12, 0) })
+            TweenService:Create(row, TweenInfo.new(0.14), {
+                BackgroundTransparency = inSection and 0.92 or 0
+            }):Play()
+            TweenService:Create(title, TweenInfo.new(0.14), {
+                Position = originalPos
+            }):Play()
         end)
 
         if callback then
