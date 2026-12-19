@@ -8,6 +8,15 @@ local SaveSystem
 local listeners = {}
 
 local function notifyListeners()
+    _G.KuroActiveScripts = _G.KuroActiveScripts or {}
+    for name, _ in pairs(_G.KuroActiveScripts) do
+        _G.KuroActiveScripts[name] = nil
+    end
+    for _, name in ipairs(Handler.ActiveList) do
+        _G.KuroActiveScripts[name] = function()
+            setFeatureActive(name, false)
+        end
+    end
     for _, fn in ipairs(listeners) do
         task.spawn(fn, Handler.ActiveList)
     end
