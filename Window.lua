@@ -743,11 +743,12 @@ end
     end
 
     function self:BindHandler(handlerMod)
-        if handlerMod and handlerMod.OnActiveChanged then
-            handlerMod.OnActiveChanged(refreshActiveInfo)
-            refreshActiveInfo(handlerMod.ActiveList)
-        end
+    if handlerMod and handlerMod.OnActiveChanged then
+        self.BoundHandler = handlerMod
+        handlerMod.OnActiveChanged(refreshActiveInfo)
+        refreshActiveInfo(handlerMod.ActiveList)
     end
+end
 
     local currentFps = 60
     connect(RunService.RenderStepped, function(dt)
