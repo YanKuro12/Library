@@ -227,7 +227,6 @@ local function updateLocalData()
 
     Status.Data.Sea = getSea()
     Status.Data.Mirage = "Mirage Island: " .. (findLocation("Mirage Island", "MysticIsland") and "✅" or "❌")
-    ...
     Status.Data.Kitsune = "Kitsune Island: " .. (findLocation("Kitsune Island", "KitsuneIsland") and "✅" or "❌")
     Status.Data.Prehistoric = "Prehistoric Island: " .. (findLocation("Prehistoric Island", "PrehistoricIsland") and "✅" or "❌")
     Status.Data.FrozenDimension = "Frozen Dimension: " .. (findLocation("Frozen Dimension", "FrozenDimension") and "✅" or "❌")
