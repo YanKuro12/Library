@@ -52,8 +52,7 @@ local MOON_PHASES = {
 local PLACE_SEAS = {
     [2753915549] = "Sea 1",
     [4442272183] = "Sea 2",
-    [7449423635] = "Sea 3",
-    [85211729168715] = "Sea 3"
+    [7449423635] = "Sea 3"
 }
 
 local running = false
@@ -200,28 +199,35 @@ local function updateLocalData()
         local fragments = data:FindFirstChild("Fragments")
         local race = data:FindFirstChild("Race")
 
-        if level then
-            Status.Data.Level = tostring(level.Value)
-        end
-        if beli then
-            Status.Data.Beli = "$" .. formatNumber(beli.Value)
-        end
-        if fragments then
-            Status.Data.Fragments = formatNumber(fragments.Value)
-        end
-        if race then
-            Status.Data.Race = tostring(race.Value)
-        end
+        if level then Status.Data.Level = tostring(level.Value) end
+        if beli then Status.Data.Beli = "$" .. formatNumber(beli.Value) end
+        if fragments then Status.Data.Fragments = formatNumber(fragments.Value) end
+        if race then Status.Data.Race = tostring(race.Value) end
     end
 
     local leaderstats = LP:FindFirstChild("leaderstats")
     local bountyObj = leaderstats and (leaderstats:FindFirstChild("Bounty/Honor") or leaderstats:FindFirstChild("Bounty"))
+    local honorObj = leaderstats and (leaderstats:FindFirstChild("Honor"))
+
+    if not bountyObj and data then
+        bountyObj = data:FindFirstChild("Bounty") or data:FindFirstChild("Bounty/Honor")
+    end
+    if not honorObj and data then
+        honorObj = data:FindFirstChild("Honor") or data:FindFirstChild("Bounty/Honor")
+    end
+
     if bountyObj then
         Status.Data.Bounty = formatNumber(bountyObj.Value)
+        if honorObj and honorObj ~= bountyObj then
+            Status.Data.Bounty = Status.Data.Bounty .. " / " .. formatNumber(honorObj.Value)
+        end
+    else
+        Status.Data.Bounty = "N/A"
     end
 
     Status.Data.Sea = getSea()
     Status.Data.Mirage = "Mirage Island: " .. (findLocation("Mirage Island", "MysticIsland") and "✅" or "❌")
+    ...
     Status.Data.Kitsune = "Kitsune Island: " .. (findLocation("Kitsune Island", "KitsuneIsland") and "✅" or "❌")
     Status.Data.Prehistoric = "Prehistoric Island: " .. (findLocation("Prehistoric Island", "PrehistoricIsland") and "✅" or "❌")
     Status.Data.FrozenDimension = "Frozen Dimension: " .. (findLocation("Frozen Dimension", "FrozenDimension") and "✅" or "❌")
