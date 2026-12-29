@@ -34,9 +34,11 @@ end
 
 local function getSeaLabel()
     local seaMap = {
-        [2753915549] = "First Sea",
-        [4442272183] = "Second Sea",
-        [7449423635] = "Third Sea"
+    [2753915549] = "First Sea",
+    [4442272183] = "Second Sea",
+    [7449423635] = "Third Sea",
+    [79091703265657] = "Second Sea",
+    [85211729168715] = "Third Sea"
     }
     return seaMap[game.PlaceId] or "Blox Fruits"
 end
